@@ -178,6 +178,22 @@ var moduleRe = regexp.MustCompile(`(?m)(^|[^A-Za-z0-9_$])(?:macro)?module\s+(?:a
 // `input logic [7:0] name` forms with number ranges; anything else returns an
 // error, and the contract must then list its ports itself.
 func HeaderPorts(sv, module string) ([]Port, bool, error) {
+	ports, found, err := HeaderOutline(sv, module)
+	if err != nil {
+		return nil, found, err
+	}
+	for _, p := range ports {
+		if p.Unsized != "" {
+			return nil, true, fmt.Errorf("module %s: range %s is not two numbers; list the ports in the contract", module, p.Unsized)
+		}
+	}
+	return ports, found, nil
+}
+
+// HeaderOutline is HeaderPorts for headers with ranges it cannot work out,
+// such as [W-1:0]: it returns those ports with Unsized set, so that their
+// names and directions can still be checked.
+func HeaderOutline(sv, module string) ([]Port, bool, error) {
 	m := maskComments(sv)
 	re := regexp.MustCompile(`(^|[^A-Za-z0-9_$])(?:macro)?module\s+(?:automatic\s+|static\s+)?` + regexp.QuoteMeta(module) + `\b`)
 	loc := re.FindStringIndex(m)
@@ -210,6 +226,7 @@ func HeaderPorts(sv, module string) ([]Port, bool, error) {
 	line := lineAt(sv, i)
 	var ports []Port
 	dir, msb, lsb, haveDir := In, 0, 0, false
+	unsized := ""
 	for _, item := range splitTop(m[i+1 : end-1]) {
 		item = strings.TrimSpace(item)
 		if item == "" {
@@ -244,9 +261,10 @@ func HeaderPorts(sv, module string) ([]Port, bool, error) {
 				a, e1 := strconv.Atoi(strings.TrimSpace(parts[0]))
 				b, e2 := strconv.Atoi(strings.TrimSpace(parts[1]))
 				if e1 != nil || e2 != nil {
-					return nil, true, fmt.Errorf("module %s: range %s is not two numbers; list the ports in the contract", module, r)
+					msb, lsb, unsized, newRange = 0, 0, r, true
+					continue
 				}
-				msb, lsb, newRange = a, b, true
+				msb, lsb, unsized, newRange = a, b, "", true
 			case identRe.MatchString(w) && name == "":
 				name = w
 			default:
@@ -259,13 +277,13 @@ func HeaderPorts(sv, module string) ([]Port, bool, error) {
 		if newDir {
 			haveDir = true
 			if !newRange {
-				msb, lsb = 0, 0
+				msb, lsb, unsized = 0, 0, ""
 			}
 		}
 		if !haveDir {
 			return nil, true, fmt.Errorf("module %s: the header is not ANSI style; list the ports in the contract", module)
 		}
-		ports = append(ports, Port{Name: name, Dir: dir, MSB: msb, LSB: lsb, Line: line})
+		ports = append(ports, Port{Name: name, Dir: dir, MSB: msb, LSB: lsb, Line: line, Unsized: unsized})
 	}
 	return ports, true, nil
 }
@@ -336,6 +354,13 @@ func (c *Contract) Bind(header []Port) error {
 		p, ok := c.Port(h.Name)
 		if !ok {
 			return &Error{File: c.File, Line: c.Line, Msg: fmt.Sprintf("module %s has port %s, the contract does not", c.Module, h.Name)}
+		}
+		if h.Unsized != "" {
+			// The proof itself checks this width (gen.WidthCheck).
+			if p.Dir != h.Dir {
+				return &Error{File: c.File, Line: p.Line, Msg: fmt.Sprintf("port %s is an %s in the contract and an %s in the module", h.Name, p.Dir, h.Dir)}
+			}
+			continue
 		}
 		if p.Dir != h.Dir || p.Width() != h.Width() {
 			return &Error{File: c.File, Line: p.Line, Msg: fmt.Sprintf("port %s is %s %d bits in the contract and %s %d bits in the module", h.Name, p.Dir, p.Width(), h.Dir, h.Width())}

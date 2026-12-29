@@ -45,6 +45,14 @@ chmod +x .venv/bin/sby
 export PATH="$PWD/.venv/bin:$PATH"
 ```
 
+This version of SymbiYosys can hang after a proof runs out of time. Apply the
+same fix the `Dockerfile` uses, once:
+
+```sh
+sed -i 's/^        self\.terminated = True$/&\n        if self.job_lease:\n            self.job_lease.done()\n            self.job_lease = None/' \
+  .venv/lib/python3*/site-packages/yowasp_yosys/share/python3/sby_core.py
+```
+
 The small `sby` script saves you from passing the tool names every time. Run
 the `export` line again in each new terminal.
 
@@ -204,11 +212,8 @@ Read these before you rely on a result:
 
 - **One clock per module.** Asynchronous resets are treated as synchronous.
 - **Parameters are not supported.** A contract covers one set of sizes. If the
-  header uses `[W-1:0]`, you must list the ports in the contract yourself, and
-  Niroopi does not check your widths against the RTL. A wrong width can give a
-  false `PROVED`.
-- **Do not repeat a `requires` as an `ensures`.** In a module used by a parent,
-  this can hide a parent that breaks the rule.
+  header uses `[W-1:0]`, you must list the ports in the contract yourself.
+  `compile` reports an `ERROR` if a width does not match the RTL.
 - **Keep your simulations.** A proof covers only what the contract says.
 
 The full list is in [`docs/design.md`](docs/design.md).

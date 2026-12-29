@@ -128,3 +128,119 @@ func TestFormalBrokenAXIIsCaught(t *testing.T) {
 		}
 	}
 }
+
+// A parent that breaks a child's requires must be caught whatever the child
+// promises, and one that keeps them must still be proved.
+func TestFormalObligations(t *testing.T) {
+	r := realRunner(t)
+	for _, tc := range []struct {
+		name, child, parent, requires string
+		want                          report.Status
+	}{
+		{"aliased promise", `module child (input logic clk, input logic rst, input logic a, input logic b, output logic y);
+  always_ff @(posedge clk) if (rst) y <= 1'b0; else y <= a && b;
+endmodule
+contract child {
+  clock clk;
+  reset rst;
+  requires never_both { !(a && b) }
+  ensures  stays_exclusive { !(a && b) }
+  ensures  y_low { reset => !y }
+}
+`, `module parent (input logic clk, input logic rst, input logic a, input logic b, output logic y);
+  child u (.clk(clk), .rst(rst), .a(a), .b(b), .y(y));
+endmodule
+contract parent {
+  clock clk;
+  reset rst;
+  ensures y_low { reset => !y }
+}
+`, "never_both", report.Failed},
+		{"promise about an output that follows the input", `module child (input logic clk, input logic rst, input logic a, output logic x);
+  assign x = a;
+endmodule
+contract child { clock clk; reset rst;
+  requires r { !(a && x) }
+  ensures  x_low { !x }
+}
+`, `module parent (input logic clk, input logic rst, input logic i, output logic y);
+  child u (.clk(clk), .rst(rst), .a(i), .x(y));
+endmodule
+contract parent { clock clk; reset rst; ensures t { y == y } }
+`, "r", report.Failed},
+		{"ghost out of range after the break", `module child (input logic clk, input logic rst, input logic inc, output logic full);
+  logic [2:0] c;
+  assign full = (c == 3'd3);
+  always_ff @(posedge clk) if (rst) c <= 3'd0; else if (inc && c != 3'd3) c <= c + 3'd1;
+endmodule
+contract child { clock clk; reset rst;
+  ghost [2:0] n { reset 0; next n + inc; }
+  requires r { full -> !inc }
+  ensures  bound { n <= 3 }
+  ensures  flag { full == (n == 3) }
+}
+`, `module parent (input logic clk, input logic rst, input logic i, output logic y);
+  child u (.clk(clk), .rst(rst), .inc(i), .full(y));
+endmodule
+contract parent { clock clk; reset rst; ensures t { reset => !y } }
+`, "r", report.Failed},
+		{"parent that needs the promise in the same cycle", `module child (input logic clk, input logic rst, input logic [3:0] idx, output logic [3:0] n);
+  always_ff @(posedge clk) if (rst) n <= 4'd0; else n <= (n == 4'd3) ? 4'd0 : n + 4'd1;
+endmodule
+contract child { clock clk; reset rst;
+  requires small { idx <= 3 }
+  ensures  n_small { n <= 3 }
+}
+`, `module parent (input logic clk, input logic rst, output logic [3:0] y);
+  child u (.clk(clk), .rst(rst), .idx(y), .n(y));
+endmodule
+contract parent { clock clk; reset rst; ensures t { y <= 3 } }
+`, "small", report.Proved},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			write(t, dir, "child.svc", tc.child)
+			write(t, dir, "parent.svc", tc.parent)
+			p, err := Load(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			res, err := Compile(p, Options{Out: t.TempDir(), Depth: 6, PDR: true, Abstract: true, Run: true, Runner: r})
+			if err != nil {
+				t.Fatal(err)
+			}
+			obs := res.Modules[1].Obligations
+			if len(obs) != 1 || obs[0].Name != "child."+tc.requires || obs[0].Status != tc.want {
+				t.Fatalf("obligations %+v, want %s", obs, tc.want)
+			}
+		})
+	}
+}
+
+// The contract gives a 4-bit port, the parameterized module has 8 bits.
+func TestFormalWrongWidthIsRefused(t *testing.T) {
+	dir := t.TempDir()
+	write(t, dir, "r.svc", `module r #(parameter int W = 8) (input logic clk, input logic rst, input logic [W-1:0] d, output logic [W-1:0] q);
+  always_ff @(posedge clk) if (rst) q <= '0; else q <= d;
+endmodule
+contract r {
+  clock clk;
+  reset rst;
+  input clk, rst;
+  input [3:0] d;
+  output [7:0] q;
+  ensures small { q <= 15 }
+}
+`)
+	p, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := Compile(p, Options{Out: t.TempDir(), Depth: 5, PDR: true, Abstract: true, Run: true, Runner: realRunner(t)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g := res.Modules[0].Goals[0]; g.Status != report.Error || !strings.Contains(g.Detail, "port d is 4 bits") {
+		t.Fatalf("goal %+v", g)
+	}
+}

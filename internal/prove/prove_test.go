@@ -168,3 +168,12 @@ func TestExecRunsSymbiYosysTheCallersWay(t *testing.T) {
 		t.Errorf("an Exec error is a setup error: %v", err)
 	}
 }
+
+// A location can come without a source range (regression: this recursed until
+// the stack ran out).
+func TestLocationWithoutARange(t *testing.T) {
+	r := Parse("g0", "SBY [x] summary:   failed assertion top.$assert at foo.sv:12 in step 3\nSBY [x] DONE (FAIL, rc=2)\n")
+	if len(r.Failed) != 1 || r.Failed[0] != (Loc{"foo.sv", 12}) || r.Step != 3 {
+		t.Fatalf("got %+v", r)
+	}
+}

@@ -25,6 +25,9 @@ type Port struct {
 	Dir      Dir
 	MSB, LSB int
 	Line     int
+	// Unsized is the range as written when it is not two numbers, such as
+	// [W-1:0]. Only HeaderOutline sets it; MSB and LSB then mean nothing.
+	Unsized string
 }
 
 // Width is the number of bits.
