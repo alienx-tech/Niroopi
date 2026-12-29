@@ -1,4 +1,4 @@
-// Full AXI4 (bursts) for svcontract. Same handshake rules as AXI4-Lite, plus
+// Full AXI4 (bursts) for Niroopi. Same handshake rules as AXI4-Lite, plus
 // burst rules: WLAST and RLAST on the last beat, legal burst types, legal
 // WRAP lengths. The beat-count rules are checked while one burst of that kind
 // is in flight; with more than one in flight only the handshake and ordering

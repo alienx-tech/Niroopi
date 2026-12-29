@@ -1,10 +1,10 @@
-# svcontract
+# Niroopi
 
 Contracts for SystemVerilog modules, proved at compile time.
 
-svcontract is a superset of SystemVerilog, the way TypeScript sits on
+Niroopi is a superset of SystemVerilog, the way TypeScript sits on
 JavaScript. A `.svc` file is ordinary SystemVerilog plus `contract` blocks.
-Plain `.sv` files are valid input and pass through untouched. `svcontract
+Plain `.sv` files are valid input and pass through untouched. `niroopi
 compile` turns each contract into standard SystemVerilog assertions (SVA) and
 proves them with SymbiYosys, module by module. A module that uses a contracted
 child is proved against the child's contract, not its RTL (assume-guarantee),
@@ -31,7 +31,7 @@ contract fifo {
 ```
 
 ```
-$ svcontract compile examples/demo
+$ niroopi compile examples/demo
 fifo
   PROVED    ensures never_overflows (abc pdr)
   PROVED    ensures full_flag (abc pdr)
@@ -43,13 +43,13 @@ stream_buffer
   PROVED    requires fifo.no_write_when_full (k-induction, k=20)
   ...
 15/15 goals and 2/2 obligations proved; 0 failed, 0 bounded, 0 unknown, 0 not run; 7/7 covers reached
-report: examples/demo/svc_build/report.md
+report: examples/demo/niroopi_build/report.md
 ```
 
 ## Interface contracts: the AXI library
 
 Most IPs talk over a standard bus, and the bus rules are the same for every
-IP. svcontract has them built in, so a contract attaches them in one line per
+IP. Niroopi has them built in, so a contract attaches them in one line per
 interface instead of writing them out:
 
 ```systemverilog
@@ -70,7 +70,7 @@ promises become `requires`. Rules on optional signals the module does not have
 are left out. The protocol's ghosts are added under the same prefix, so the
 IP's own clauses can use them (`s_axil_aw_open`).
 
-Built in (`svcontract protocols` lists them, `svcontract protocols axi4_lite`
+Built in (`niroopi protocols` lists them, `niroopi protocols axi4_lite`
 shows every rule):
 
 | Protocol | Rules |
@@ -192,16 +192,16 @@ For each contracted module, children first:
 ## Commands
 
 ```
-svcontract check   [folder]            parse and check contracts, run nothing
-svcontract lower   [-o out] [folder]   write the SystemVerilog, SVA and .sby files only
-svcontract compile [flags] [folder]    lower and prove; writes out/report.md and report.json
-svcontract prompt  <module> [folder]   print a prompt asking an RTL agent to meet a contract
-svcontract protocols [name]            list the built-in interface contracts, or show one
+niroopi check   [folder]            parse and check contracts, run nothing
+niroopi lower   [-o out] [folder]   write the SystemVerilog, SVA and .sby files only
+niroopi compile [flags] [folder]    lower and prove; writes out/report.md and report.json
+niroopi prompt  <module> [folder]   print a prompt asking an RTL agent to meet a contract
+niroopi protocols [name]            list the built-in interface contracts, or show one
 ```
 
 | Flag | Default | |
 |---|---|---|
-| `-o` | `<folder>/svc_build` | build folder |
+| `-o` | `<folder>/niroopi_build` | build folder |
 | `-depth` | 20 | bounded depth, and k for k-induction |
 | `-cover-depth` | depth+10 | how far covers may search |
 | `-solver` | z3 | SMT solver for smtbmc |
@@ -217,9 +217,9 @@ Exit codes: 0 everything proved and every cover reached; 1 something failed,
 a cover was unreachable or a check could not run; 2 partly proved (bounded or
 unknown); 3 bad input or setup.
 
-## Using svcontract from Go
+## Using Niroopi from Go
 
-svcontract stays a standalone tool, and other Go programs can also use it as a library through the `svc` package (`svcontract/svc`): `svc.Load(dir)` reads a folder, `svc.Compile(project, options)` lowers and proves it and returns the same report as `report.json`. Set `svc.Runner.Exec` to run SymbiYosys your own way, for example inside a container; when it is nil, svcontract starts SymbiYosys on this machine. AlienX AI uses it this way, with a `replace svcontract => ../svcontract` line in its `go.mod`.
+Niroopi stays a standalone tool, and other Go programs can also use it as a library through the `svc` package (`niroopi/svc`): `svc.Load(dir)` reads a folder, `svc.Compile(project, options)` lowers and proves it and returns the same report as `report.json`. Set `svc.Runner.Exec` to run SymbiYosys your own way, for example inside a container; when it is nil, Niroopi starts SymbiYosys on this machine. For a local checkout in a sibling directory, add `replace niroopi => ../niroopi` to the consuming module’s `go.mod`.
 
 ## Setup
 
@@ -228,15 +228,15 @@ matching release. Mixing versions breaks in odd ways (an `sby` from one Yosys
 release with `yosys-smtbmc` from another fails to parse its own output).
 
 ```
-go build -o bin/svcontract ./cmd/svcontract
+go build -o bin/niroopi ./cmd/niroopi
 ```
 
-With the OSS CAD Suite installed, `bin/svcontract compile examples/demo` is
+With the OSS CAD Suite installed, `bin/niroopi compile examples/demo` is
 all. Without it, the pip packages work:
 
 ```
 python3 -m venv .venv && .venv/bin/pip install 'yowasp-yosys==0.33.*' z3-solver
-PATH=$PWD/.venv/bin:$PATH bin/svcontract compile \
+PATH=$PWD/.venv/bin:$PATH bin/niroopi compile \
   -sby yowasp-sby -sby-arg=--yosys -sby-arg=yowasp-yosys \
   -sby-arg=--smtbmc -sby-arg=yowasp-yosys-smtbmc \
   -sby-arg=--abc -sby-arg=/usr/bin/yosys-abc examples/demo
@@ -261,7 +261,7 @@ The contract model follows Anthropic's Rattle language
 (<https://github.com/anthropics/rattle>, its README and GUIDE), adapted to
 hardware. No Rattle code is used.
 
-| Rattle | svcontract |
+| Rattle | Niroopi |
 |---|---|
 | `requires { P }` | `requires`: assumed in the module's proof, proved at each caller |
 | `ensures { Q }` | `ensures` / `invariant`: proved, each on its own |

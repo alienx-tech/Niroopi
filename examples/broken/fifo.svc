@@ -1,7 +1,7 @@
 // A FIFO with a bug, to show a failed proof: it raises full at 15 entries,
 // not 16. The contract is the same as in ../demo.
 // This file is plain SystemVerilog plus one contract block. Tools that do not
-// know contracts can read the RTL from `svcontract lower` output.
+// know contracts can read the RTL from `niroopi lower` output.
 
 module fifo (
   input  logic       clk,

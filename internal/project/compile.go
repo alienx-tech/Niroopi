@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"svcontract/internal/contract"
-	"svcontract/internal/gen"
-	"svcontract/internal/prove"
-	"svcontract/internal/report"
+	"niroopi/internal/contract"
+	"niroopi/internal/gen"
+	"niroopi/internal/prove"
+	"niroopi/internal/report"
 )
 
 // Options control a compile.

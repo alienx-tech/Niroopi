@@ -1,4 +1,4 @@
-# Contract proof report
+# Niroopi contract proof report
 
 Every contract is proved: 50 of 50 goals, 0 of 0 obligations, 20 of 20 covers reached.
 

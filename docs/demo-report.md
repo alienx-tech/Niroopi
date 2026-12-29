@@ -1,4 +1,4 @@
-# Contract proof report
+# Niroopi contract proof report
 
 Every contract is proved: 15 of 15 goals, 2 of 2 obligations, 7 of 7 covers reached.
 

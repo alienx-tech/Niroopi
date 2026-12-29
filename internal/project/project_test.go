@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"svcontract/internal/prove"
-	"svcontract/internal/report"
+	"niroopi/internal/prove"
+	"niroopi/internal/report"
 )
 
 const demo = "../../examples/demo"

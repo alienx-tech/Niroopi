@@ -1,11 +1,11 @@
-# svcontract
+# Niroopi
 
 SystemVerilog superset with per-module contracts, proved with SymbiYosys.
 Go 1.26, standard library only.
 
 ## Commands
 
-- Build: `go build -o bin/svcontract ./cmd/svcontract`
+- Build: `go build -o bin/niroopi ./cmd/niroopi`
 - Fast tests (fake sby): `go test ./...`
 - Real proofs (slow): `go test -tags formal ./internal/project/` (see README Setup)
 - Before finishing: `gofmt -l .` prints nothing, `go vet ./...` passes.
@@ -18,7 +18,7 @@ Go 1.26, standard library only.
 - `internal/prove`: runs sby and parses its logs.
 - `internal/project`: loads a folder, orders modules children first, compiles and maps results.
 - `internal/report`: statuses, counts, verdict, report.md/report.json.
-- `cmd/svcontract`: CLI.
+- `cmd/niroopi`: CLI.
 - `examples/demo` and `examples/axi` must prove fully; `examples/broken` must fail `full_flag`; `examples/axi_broken` must fail `s_axil_b_only_after_write` (axil_regs), `s_axi_rlast_on_last_beat` (axi_ram) and `m_apb_access_held_until_ready` (axil_to_apb).
 
 ## Rules that must hold

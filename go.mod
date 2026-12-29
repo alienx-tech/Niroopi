@@ -1,3 +1,3 @@
-module svcontract
+module niroopi
 
 go 1.26

@@ -4,7 +4,7 @@
 //
 //	go test -tags formal ./internal/project/
 //
-// SVC_SBY names the sby command (default "sby"); SVC_SBY_ARGS adds arguments,
+// NIROOPI_SBY names the sby command (default "sby"); NIROOPI_SBY_ARGS adds arguments,
 // separated by spaces, for example
 // "--yosys yowasp-yosys --smtbmc yowasp-yosys-smtbmc --abc yosys-abc".
 package project
@@ -16,19 +16,19 @@ import (
 	"testing"
 	"time"
 
-	"svcontract/internal/prove"
-	"svcontract/internal/report"
+	"niroopi/internal/prove"
+	"niroopi/internal/report"
 )
 
 func realRunner(t *testing.T) prove.Runner {
-	sby := os.Getenv("SVC_SBY")
+	sby := os.Getenv("NIROOPI_SBY")
 	if sby == "" {
 		sby = "sby"
 	}
 	if _, err := exec.LookPath(sby); err != nil {
 		t.Skipf("%s not installed", sby)
 	}
-	return prove.Runner{Sby: sby, Args: strings.Fields(os.Getenv("SVC_SBY_ARGS")), Timeout: 20 * time.Minute, Jobs: 4}
+	return prove.Runner{Sby: sby, Args: strings.Fields(os.Getenv("NIROOPI_SBY_ARGS")), Timeout: 20 * time.Minute, Jobs: 4}
 }
 
 func TestFormalDemoIsProved(t *testing.T) {
@@ -71,9 +71,9 @@ func TestFormalBrokenFifoFails(t *testing.T) {
 	t.Fatal("no full_flag goal")
 }
 
-// solver lets SVC_SOLVER pick the smtbmc solver (default z3).
+// solver lets NIROOPI_SOLVER pick the smtbmc solver (default z3).
 func solver() string {
-	if s := os.Getenv("SVC_SOLVER"); s != "" {
+	if s := os.Getenv("NIROOPI_SOLVER"); s != "" {
 		return s
 	}
 	return "z3"

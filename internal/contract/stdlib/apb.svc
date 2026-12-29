@@ -1,4 +1,4 @@
-// AMBA APB (APB3/APB4) for svcontract. A transfer is a setup cycle (PSEL=1,
+// AMBA APB (APB3/APB4) for Niroopi. A transfer is a setup cycle (PSEL=1,
 // PENABLE=0) then one or more access cycles (PSEL=1, PENABLE=1) that end when
 // PREADY is 1. The manager (requester) keeps the address, direction and write
 // data the same for the whole transfer. APB has no hard rule for the

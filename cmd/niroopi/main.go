@@ -1,4 +1,4 @@
-// Command svcontract compiles SystemVerilog with module contracts: it lowers
+// Command niroopi compiles SystemVerilog with module contracts: it lowers
 // each contract to standard SystemVerilog assertions and proves it with
 // SymbiYosys, module by module.
 package main
@@ -13,20 +13,20 @@ import (
 	"strings"
 	"time"
 
-	"svcontract/internal/contract"
-	"svcontract/internal/gen"
-	"svcontract/internal/project"
-	"svcontract/internal/prove"
+	"niroopi/internal/contract"
+	"niroopi/internal/gen"
+	"niroopi/internal/project"
+	"niroopi/internal/prove"
 )
 
-const usage = `svcontract: SystemVerilog with module contracts, proved by SymbiYosys.
+const usage = `Niroopi: SystemVerilog with module contracts, proved by SymbiYosys.
 
 Usage:
-  svcontract compile [flags] [folder]   lower every contract and prove it, children first
-  svcontract lower   [flags] [folder]   write the plain SystemVerilog, assertions and .sby files only
-  svcontract check   [folder]           read the contracts and report problems
-  svcontract prompt  <module> [folder]  print a prompt for an agent that writes the RTL
-  svcontract protocols [name]           list the built-in interface contracts (AXI4-Lite, AXI4-Stream), or show one
+  niroopi compile [flags] [folder]   lower every contract and prove it, children first
+  niroopi lower   [flags] [folder]   write the plain SystemVerilog, assertions and .sby files only
+  niroopi check   [folder]           read the contracts and report problems
+  niroopi prompt  <module> [folder]  print a prompt for an agent that writes the RTL
+  niroopi protocols [name]           list the built-in interface contracts (AXI4-Lite, AXI4-Stream), or show one
 
 A folder holds .sv files (plain SystemVerilog) and .svc files (SystemVerilog
 plus contract blocks). The default folder is the current one.
@@ -80,7 +80,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 			Runner: prove.Runner{Sby: f.v.sby, Args: f.v.sbyArgs, Timeout: f.v.timeout, Jobs: f.v.jobs},
 		}
 		if o.Out == "" {
-			o.Out = filepath.Join(dir, "svc_build")
+			o.Out = filepath.Join(dir, "niroopi_build")
 		}
 		fmt.Fprintf(stdout, "modules, children first: %s\n", strings.Join(p.Order, ", "))
 		res, err := project.Compile(p, o)
@@ -174,7 +174,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 0
 	case "prompt":
 		if len(args) < 2 {
-			fmt.Fprintln(stderr, "usage: svcontract prompt <module> [folder]")
+			fmt.Fprintln(stderr, "usage: niroopi prompt <module> [folder]")
 			return 3
 		}
 		p, err := project.Load(folder(args[2:]))
@@ -202,9 +202,9 @@ type flagSet struct {
 
 func newFlags(out io.Writer) flagSet {
 	v := &flags{}
-	fs := flag.NewFlagSet("svcontract", flag.ContinueOnError)
+	fs := flag.NewFlagSet("niroopi", flag.ContinueOnError)
 	fs.SetOutput(out)
-	fs.StringVar(&v.out, "o", "", "build folder (default <folder>/svc_build)")
+	fs.StringVar(&v.out, "o", "", "build folder (default <folder>/niroopi_build)")
 	fs.IntVar(&v.depth, "depth", 20, "bounded depth and k for k-induction, in cycles")
 	fs.IntVar(&v.cover, "cover-depth", 0, "how many cycles covers may search (default depth+10)")
 	fs.StringVar(&v.sby, "sby", "sby", "SymbiYosys command")

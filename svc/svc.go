@@ -1,14 +1,14 @@
-// Package svc is svcontract as a library, for programs that drive it
+// Package svc is Niroopi as a library, for programs that drive it
 // themselves, such as an RTL agent. It adds no behaviour of its own: it gives
-// other modules the loading, compiling and reporting that the svcontract
+// other modules the loading, compiling and reporting that the niroopi
 // command uses.
 package svc
 
 import (
-	"svcontract/internal/contract"
-	"svcontract/internal/project"
-	"svcontract/internal/prove"
-	"svcontract/internal/report"
+	"niroopi/internal/contract"
+	"niroopi/internal/project"
+	"niroopi/internal/prove"
+	"niroopi/internal/report"
 )
 
 type (

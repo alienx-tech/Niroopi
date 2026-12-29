@@ -90,7 +90,7 @@ func Library() map[string]*Protocol {
 		if err != nil {
 			panic(err)
 		}
-		_, _, ps, err := ParseFile("svcontract:"+strings.TrimPrefix(f, "stdlib/"), string(raw))
+		_, _, ps, err := ParseFile("niroopi:"+strings.TrimPrefix(f, "stdlib/"), string(raw))
 		if err != nil {
 			panic(fmt.Sprintf("built-in library: %v", err))
 		}

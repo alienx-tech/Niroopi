@@ -1,4 +1,4 @@
-# Contract proof report
+# Niroopi contract proof report
 
 Not proved: 1 failed, 0 errors, 3 of 3 covers reached.
 

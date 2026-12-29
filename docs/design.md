@@ -6,7 +6,7 @@ A person writes, per module, what the module may assume about its inputs and
 what it promises about its outputs. A tool proves the promise, or shows the
 cycle where it breaks, without the person writing SVA or SymbiYosys files.
 The same contract is what an RTL-writing agent is asked to meet
-(`svcontract prompt`), and what a parent module relies on.
+(`niroopi prompt`), and what a parent module relies on.
 
 ## Why a superset and not a new language
 

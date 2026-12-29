@@ -11,7 +11,7 @@ import (
 	"sort"
 	"strings"
 
-	"svcontract/internal/contract"
+	"niroopi/internal/contract"
 )
 
 // File is one source file after contracts are taken out.

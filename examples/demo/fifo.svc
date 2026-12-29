@@ -1,6 +1,6 @@
 // A synchronous FIFO: 8-bit data, 16 entries.
 // This file is plain SystemVerilog plus one contract block. Tools that do not
-// know contracts can read the RTL from `svcontract lower` output.
+// know contracts can read the RTL from `niroopi lower` output.
 
 module fifo (
   input  logic       clk,

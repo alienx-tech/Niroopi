@@ -1,4 +1,4 @@
-// Built-in AXI interface contracts for svcontract.
+// Built-in AXI interface contracts for Niroopi.
 //
 // Written from the public AXI rules: a transfer happens in a cycle where
 // VALID and READY are both 1; once VALID is 1 it stays 1, and the payload

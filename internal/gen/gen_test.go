@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"svcontract/internal/contract"
+	"niroopi/internal/contract"
 )
 
 const fifoSrc = `module fifo (

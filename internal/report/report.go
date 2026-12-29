@@ -180,7 +180,7 @@ func (r *Result) Markdown() string {
 	var b strings.Builder
 	p := func(format string, args ...any) { fmt.Fprintf(&b, format+"\n", args...) }
 	c := r.Counts
-	p("# Contract proof report")
+	p("# Niroopi contract proof report")
 	p("")
 	switch {
 	case !r.Ran:
