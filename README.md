@@ -2,6 +2,8 @@
 
 Contracts for SystemVerilog modules, proved at compile time.
 
+[Watch the 1-minute Niroopi FIFO demo (MP4)](docs/media/niroopi-fifo-demo.mp4)
+
 Niroopi is a superset of SystemVerilog, the way TypeScript sits on
 JavaScript. A `.svc` file is ordinary SystemVerilog plus `contract` blocks.
 Plain `.sv` files are valid input and pass through untouched. `niroopi
