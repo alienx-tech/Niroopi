@@ -26,6 +26,7 @@ Go 1.26, standard library only.
 - Plain `.sv` input passes through unchanged; split keeps line numbers.
 - One sby task per goal; a goal never assumes another goal of the same module.
 - A parent uses a child's stub only with the child's requires as obligations.
+- In the cycle that first breaks a child's requires, its stub assumes only goals proved for that cycle (`SVC_PAST_ONLY`, `_steady.sby`); after it, nothing.
 - Never report PROVED unless the tool said PASS. BOUNDED is not PROVED.
 - RTL may not contain assume/restrict/any*/all*.
 - A protocol rule promised by the module's own role is an ensures; by the other role, a requires. Never both.

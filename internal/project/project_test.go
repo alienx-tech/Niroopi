@@ -285,3 +285,32 @@ func TestCompileMapsTenOrMoreGoals(t *testing.T) {
 		}
 	}
 }
+
+// A header with a parameterized range still gives names and directions, and
+// the contract's own port list must agree with them.
+func TestLoadChecksPortsOfParameterizedHeader(t *testing.T) {
+	rtl := "module m #(parameter W = 8) (input logic clk, input logic [W-1:0] d, output logic [W-1:0] q); assign q = d; endmodule\n"
+	for ports, want := range map[string]string{
+		"input clk; input [7:0] d; output [7:0] q;":                "",
+		"input clk; input [7:0] d, q; output [7:0] z;":             "port z",
+		"input clk; input [7:0] d; input [7:0] x; output [7:0] q;": "has 4 ports",
+		"": "not two numbers",
+	} {
+		dir := t.TempDir()
+		write(t, dir, "m.svc", rtl+"contract m { clock clk; reset none; "+ports+" ensures e { q == q } }\n")
+		_, err := Load(dir)
+		if want == "" && err != nil {
+			t.Errorf("%q: %v", ports, err)
+		}
+		if want != "" && err == nil {
+			t.Errorf("%q: want an error", ports)
+		}
+	}
+}
+
+func TestWidthMismatchIsExplained(t *testing.T) {
+	got := oneLine("SBY [r_g0] base: ERROR: Resizing cell port r_svc_top.svc_dut.d from 4 bits to 8 bits.\nSBY [r_g0] base: task failed. ERROR.\nSBY [r_g0] DONE (ERROR, rc=16)")
+	if !strings.Contains(got, "port d is 4 bits in the contract and 8 bits in the module") {
+		t.Errorf("got %q", got)
+	}
+}

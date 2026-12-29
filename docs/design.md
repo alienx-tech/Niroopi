@@ -53,6 +53,14 @@ argument: C is proved under its requires, P proves it meets them, so the
 composition holds. It is only sound because C's own proof is done first and
 reported; a parent whose child is not fully proved says so in the report.
 
+One cycle needs care. C's `ensures` were proved while its `requires` hold, so
+in the cycle where P first breaks a `requires` they may be false, and assuming
+them could hide the break. Each proved goal of a child is therefore proved
+again with the `requires` assumed only in earlier cycles (`<C>_steady.sby`).
+While proving an obligation, the stub relies on the goals that pass in that
+cycle too, and drops the others there. If an obligation then fails, the report
+names the promises that were dropped. After the break nothing is assumed.
+
 Limits: a child's internal state is invisible to the parent, so a parent
 property that depends on it must be stated in the child's contract (as a
 ghost or an output promise). Liveness (`~> within N`) is bounded, so it
@@ -90,6 +98,8 @@ serves narrow and wide variants. Built in: `axi4`, `axi4_lite`,
 - Child instances are found by a pattern match on `<module> <instance> (`,
   not a full elaborator; `generate`d instance arrays are not abstracted.
 - Parameters are not handled: contracts are written for one parameter set.
+  Names and directions are checked when the files are read. Yosys checks the
+  widths during the proof, and a mismatch is an error.
 - Reference models and `requires` are trusted, not checked.
 - Interface library: no AXI ID ordering, 4 KB boundary, exclusive access or
   AXI5; burst beat rules only while one burst of that kind is in flight;

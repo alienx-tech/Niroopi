@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -47,9 +48,10 @@ func Compile(p *Project, o Options) (*report.Result, error) {
 		return nil, err
 	}
 	proved := map[string]bool{}
+	steady := map[string]map[string]bool{}
 	for _, name := range p.Order {
 		c := p.Contracts[name]
-		m := compileModule(p, c, o, proved)
+		m := compileModule(p, c, o, proved, steady)
 		allProved := m.Error == ""
 		for _, g := range m.Goals {
 			allProved = allProved && g.Status == report.Proved
@@ -89,7 +91,7 @@ func wanted(o Options, name string) bool {
 	return false
 }
 
-func compileModule(p *Project, c *contract.Contract, o Options, proved map[string]bool) report.Module {
+func compileModule(p *Project, c *contract.Contract, o Options, proved map[string]bool, steady map[string]map[string]bool) report.Module {
 	work := filepath.Join(o.Out, c.Module)
 	m := report.Module{Module: c.Module, Contract: c.File, WorkDir: work}
 	for _, cl := range c.Assumptions() {
@@ -155,7 +157,7 @@ func compileModule(p *Project, c *contract.Contract, o Options, proved map[strin
 	var tasks []gen.Task
 	for child := range stubbed {
 		cc := p.Contracts[child]
-		st := gen.StubModule(cc, o.Depth)
+		st := gen.StubModule(cc, o.Depth, steady[child])
 		labels[st.Name] = st.Lines
 		if err := write(st.Name, st.Src); err != nil {
 			m.Error = err.Error()
@@ -163,7 +165,7 @@ func compileModule(p *Project, c *contract.Contract, o Options, proved map[strin
 		}
 		for i, cl := range cc.Assumptions() {
 			name := fmt.Sprintf("o_%s_%d", child, i)
-			tasks = append(tasks, gen.Task{Name: name, Mode: "prove", Define: gen.ObligationDefine(child, i), Label: gen.Label{Role: "obligation", Module: child, Clause: cl.Name}})
+			tasks = append(tasks, gen.Task{Name: name, Mode: "prove", Define: gen.ObligationDefine(child, i), Also: []string{gen.FirstBreakDefine}, Label: gen.Label{Role: "obligation", Module: child, Clause: cl.Name}})
 			m.Obligations = append(m.Obligations, report.Clause{Kind: "requires", Name: child + "." + cl.Name, Source: cl.Source, Line: cl.Line, From: cl.From, Status: report.NotRun})
 		}
 	}
@@ -286,7 +288,71 @@ func compileModule(p *Project, c *contract.Contract, o Options, proved map[strin
 		}
 	}
 	coverResults(&m, results["covers"], labels, c.Module)
+	if o.Abstract && p.used(c.Module) && len(c.Assumptions()) > 0 {
+		steady[c.Module] = steadyGoals(m, o, so, files, work)
+	}
+	for i := range m.Obligations {
+		ob := &m.Obligations[i]
+		if ob.Status != report.Failed {
+			continue
+		}
+		child, _, _ := strings.Cut(ob.Name, ".")
+		if names := unsteady(p.Contracts[child], steady[child]); len(names) > 0 {
+			if ob.Detail != "" {
+				ob.Detail += "; "
+			}
+			ob.Detail += "these promises of " + child + " are not proved for the cycle in which one of its requires is broken, so they were not relied on there: " + strings.Join(names, ", ")
+		}
+	}
 	return m
+}
+
+// steadyGoals finds which proved goals hold even in the cycle that first
+// breaks a requires. A parent proving that it meets the requires may rely only
+// on those in that cycle. No answer counts as no.
+func steadyGoals(m report.Module, o Options, so gen.SbyOptions, files []string, work string) map[string]bool {
+	var tasks []gen.Task
+	var names []string
+	goal := map[string]string{}
+	for i, g := range m.Goals {
+		if g.Status != report.Proved {
+			continue
+		}
+		t := fmt.Sprintf("s%d", i)
+		tasks = append(tasks, gen.Task{Name: t, Mode: "prove", Define: gen.GoalDefine(i), Also: []string{gen.PastOnlyDefine, gen.FirstBreakDefine}})
+		names = append(names, t)
+		goal[t] = g.Name
+	}
+	if len(tasks) == 0 {
+		return nil
+	}
+	if !o.PDR {
+		so.Engine = "smtbmc " + o.Solver
+	}
+	file := m.Module + "_steady.sby"
+	if err := os.WriteFile(filepath.Join(work, file), []byte(gen.Sby(gen.TopName(m.Module), tasks, files, so)), 0o644); err != nil {
+		return nil
+	}
+	results, _, err := o.Runner.Run(work, file, names)
+	if err != nil {
+		return nil
+	}
+	out := map[string]bool{}
+	for t, name := range goal {
+		out[name] = results[t].Status == "PASS"
+	}
+	return out
+}
+
+// unsteady lists the goals of c that are not in steady.
+func unsteady(c *contract.Contract, steady map[string]bool) []string {
+	var out []string
+	for _, cl := range c.Goals() {
+		if !steady[cl.Name] {
+			out = append(out, cl.Name)
+		}
+	}
+	return out
 }
 
 func lastLines(s string, n int) string {
@@ -336,11 +402,17 @@ func proofClause(r prove.TaskResult, depth int, labels map[string]map[int]gen.La
 	return cl
 }
 
+// widthRe matches the message gen.WidthCheck turns into an error.
+var widthRe = regexp.MustCompile(`Resizing cell port \S*\.svc_(?:dut|ref_\w+)\.(\S+) from (\d+) bits to (\d+) bits`)
+
 func oneLine(s string) string {
+	if m := widthRe.FindStringSubmatch(s); m != nil {
+		return fmt.Sprintf("port %s is %s bits in the contract and %s bits in the module; a proof would be about a different design", m[1], m[2], m[3])
+	}
 	lines := strings.Split(strings.TrimSpace(s), "\n")
 	for i := len(lines) - 1; i >= 0; i-- {
 		l := strings.TrimSpace(lines[i])
-		if strings.Contains(strings.ToLower(l), "error") && !strings.Contains(l, "DONE") {
+		if strings.Contains(strings.ToLower(l), "error") && !strings.Contains(l, "DONE") && !strings.Contains(l, "task failed") {
 			return l
 		}
 	}

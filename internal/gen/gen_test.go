@@ -89,7 +89,7 @@ func TestCheckerAssumesRequiresAndGuardsEachGoal(t *testing.T) {
 
 func TestStubAssumesEnsuresAndAssertsRequires(t *testing.T) {
 	c := mustContract(t, fifoSrc, "fifo")
-	l := StubModule(c, 20)
+	l := StubModule(c, 20, nil)
 	for _, want := range []string{
 		"module fifo (",
 		"(* anyseq *) wire svc_free_full;",
@@ -163,6 +163,30 @@ func TestSatisfiableSteps(t *testing.T) {
 	for depth, want := range map[int]int{1: 2, 4: 2, 10: 5, 20: 8, 100: 8} {
 		if got := SatisfiableSteps(depth); got != want {
 			t.Errorf("SatisfiableSteps(%d) = %d, want %d", depth, got, want)
+		}
+	}
+}
+
+// In the cycle that breaks a requires, a stub may rely only on promises proved
+// for that cycle; any other could hide the break.
+func TestStubDoesNotHideABrokenRequires(t *testing.T) {
+	c := mustContract(t, fifoSrc, "fifo")
+	l := StubModule(c, 20, map[string]bool{"reset_empties": true})
+	for _, want := range []string{
+		"if (svc_req_ok && svc_past_valid && !svc_rst) assume(!(full && empty));",
+		"if (svc_req_held && svc_past_valid && $past(svc_rst) && !svc_rst) assume(empty);",
+	} {
+		if !strings.Contains(l.Src, want) {
+			t.Errorf("stub lacks %q:\n%s", want, l.Src)
+		}
+	}
+}
+
+func TestSbyRefusesResizedPortsAndTakesMoreDefines(t *testing.T) {
+	s := Sby("t", []Task{{Name: "o", Mode: "prove", Define: "A", Also: []string{"B"}}}, nil, SbyOptions{Depth: 5, Engine: "smtbmc"})
+	for _, want := range []string{"o: verilog_defines -DA -DB\n", "logger -werror \"" + WidthCheck + "\"\nprep -top t"} {
+		if !strings.Contains(s, want) {
+			t.Errorf("sby lacks %q:\n%s", want, s)
 		}
 	}
 }

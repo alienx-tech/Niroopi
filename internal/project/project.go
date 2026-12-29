@@ -118,6 +118,10 @@ func Load(dir string) (*Project, error) {
 			if err != nil && !c.HasPorts() {
 				return nil, fmt.Errorf("%s: %v", f.Name, err)
 			}
+			if err != nil {
+				// The contract lists its ports. Check what the header does give.
+				hp, found, err = contract.HeaderOutline(f.SV, name)
+			}
 			if err == nil && found {
 				header = hp
 				if header == nil {
@@ -161,6 +165,18 @@ func Load(dir string) (*Project, error) {
 	}
 	p.Order = order
 	return p, nil
+}
+
+// used says whether another contracted module instantiates this one.
+func (p *Project) used(name string) bool {
+	for _, children := range p.Children {
+		for _, c := range children {
+			if c == name {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (p *Project) file(name string) *File {

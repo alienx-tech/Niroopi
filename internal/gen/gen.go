@@ -44,6 +44,21 @@ func GoalDefine(i int) string { return fmt.Sprintf("SVC_GOAL_%d", i) }
 // ObligationDefine enables one requires clause of a stubbed module.
 func ObligationDefine(module string, i int) string { return fmt.Sprintf("SVC_OBLIGE_%s_%d", module, i) }
 
+// FirstBreakDefine puts stubs in the state a proof of a requires clause needs:
+// every requires held in all earlier cycles, but may be broken in this one. A
+// promise that was proved only while the requires hold is then not assumed in
+// the cycle that breaks one, or it could hide that very cycle.
+const FirstBreakDefine = "SVC_FIRST_BREAK"
+
+// PastOnlyDefine makes a checker assume the requires in earlier cycles only. A
+// goal proved this way holds even in the cycle that first breaks a requires.
+const PastOnlyDefine = "SVC_PAST_ONLY"
+
+// WidthCheck is the Yosys warning that a port of the design or of a reference
+// model is wider or narrower than the contract says. Yosys would cut or extend
+// the port and prove something about a different design, so it is an error.
+const WidthCheck = `Resizing cell port [^ ]*\.svc_(dut|ref_)`
+
 // CoverDefine enables the covers.
 const CoverDefine = "SVC_COVER"
 
@@ -102,7 +117,7 @@ func SatisfiableSteps(depth int) int {
 }
 
 // body writes the contract logic shared by the checker and the stub.
-func body(w *writer, c *contract.Contract, mode Mode, depth int) {
+func body(w *writer, c *contract.Contract, mode Mode, depth int, steady map[string]bool) {
 	ev := clockEvent(c)
 	switch {
 	case c.Reset == "":
@@ -173,15 +188,44 @@ func body(w *writer, c *contract.Contract, mode Mode, depth int) {
 		w.p("  reg [7:0] svc_steps;")
 		w.p("  always @(%s) if (svc_rst) svc_steps <= 0; else if (svc_steps != 8'd255) svc_steps <= svc_steps + 8'd1;", ev)
 	}
+	past := PastOnlyDefine
+	if mode == Stub {
+		past = FirstBreakDefine
+	}
+	requires := c.Assumptions()
+	if len(requires) > 0 {
+		w.p("`ifdef %s", past)
+		w.p("  reg svc_req_ok = 1'b1;   // every requires held up to and including this cycle")
+		w.p("  reg svc_req_held = 1'b1; // every requires held in all earlier cycles")
+		w.p("`else")
+		w.p("  wire svc_req_ok = 1'b1;")
+		w.p("  wire svc_req_held = 1'b1;")
+		w.p("`endif")
+	}
 	w.p("  always @(%s) begin", ev)
+	if len(requires) > 0 {
+		w.p("`ifdef %s", past)
+		// SymbiYosys applies an assume one cycle before an assert, so assume
+		// the value from one cycle back: assuming the current one would drop
+		// the very trace that breaks a requires.
+		w.p("    assume(svc_req_held);")
+		w.p("    svc_req_held = svc_req_ok;")
+		for _, cl := range requires {
+			gate, prop := condition(cl)
+			w.p("    svc_req_ok = svc_req_ok && (!(%s) || (%s));", gate, prop)
+		}
+		w.p("`endif")
+	}
 	goal, req := 0, 0
 	for _, cl := range c.Clauses {
 		gate, prop := condition(cl)
 		switch {
 		case cl.Kind == contract.Requires && mode == Check:
 			w.p("    // requires %s { %s }", cl.Name, cl.Source)
+			w.p("`ifndef %s", PastOnlyDefine)
 			w.mark(Label{"requires", c.Module, cl.Name})
 			w.p("    if (%s) assume(%s);", gate, prop)
+			w.p("`endif")
 		case cl.Kind == contract.Requires && mode == Stub:
 			w.p("    // requires %s { %s }: the parent must prove this", cl.Name, cl.Source)
 			w.p("`ifdef %s", ObligationDefine(c.Module, req))
@@ -200,11 +244,19 @@ func body(w *writer, c *contract.Contract, mode Mode, depth int) {
 			w.p("    // %s %s { %s }", cl.Kind, cl.Name, cl.Source)
 			w.p("`ifdef %s", GoalDefine(goal))
 			w.mark(Label{"goal", c.Module, cl.Name})
+			if len(requires) > 0 {
+				gate = "svc_req_held && " + gate
+			}
 			w.p("    if (%s) assert(%s);", gate, prop)
 			w.p("`endif")
 			goal++
 		default:
 			w.p("    // %s %s { %s }: proved on its own, assumed here", cl.Kind, cl.Name, cl.Source)
+			if len(requires) > 0 && steady[cl.Name] {
+				gate = "svc_req_held && " + gate
+			} else if len(requires) > 0 {
+				gate = "svc_req_ok && " + gate
+			}
 			w.p("    if (%s) assume(%s);", gate, prop)
 		}
 		if cl.Kind == contract.Requires && mode == Check {
@@ -266,7 +318,7 @@ func Checker(c *contract.Contract, depth int) Lowered {
 		w.p("  %s%s", portDecl(p, "input"), sep)
 	}
 	w.p(");")
-	body(w, c, Check, depth)
+	body(w, c, Check, depth, nil)
 	w.p("endmodule")
 	return Lowered{Name: CheckName(c.Module) + ".sv", Src: w.b.String(), Lines: w.lines}
 }
@@ -309,8 +361,10 @@ func Top(c *contract.Contract) Lowered {
 func StubFile(module string) string { return module + "_svc_stub.sv" }
 
 // StubModule writes a module with the same name and ports as the real one,
-// whose outputs are free values limited only by its contract.
-func StubModule(c *contract.Contract, depth int) Lowered {
+// whose outputs are free values limited only by its contract. steady names the
+// ensures and invariants proved to hold even in the cycle that first breaks a
+// requires; the proof of an obligation may rely on those in that cycle.
+func StubModule(c *contract.Contract, depth int, steady map[string]bool) Lowered {
 	w := newWriter()
 	header(w, c, "Stub: stands in for the real module in its parent's proof (assume-guarantee).")
 	w.p("module %s (", c.Module)
@@ -332,7 +386,7 @@ func StubModule(c *contract.Contract, depth int) Lowered {
 			w.p("  assign %s = svc_free_%s;", p.Name, p.Name)
 		}
 	}
-	body(w, c, Stub, depth)
+	body(w, c, Stub, depth, steady)
 	w.p("endmodule")
 	return Lowered{Name: StubFile(c.Module), Src: w.b.String(), Lines: w.lines}
 }
@@ -342,6 +396,7 @@ type Task struct {
 	Name   string // sby task name
 	Mode   string // "prove" or "cover"
 	Define string
+	Also   []string // more defines
 	Label  Label
 }
 
@@ -397,7 +452,7 @@ func Sby(top string, tasks []Task, files []string, o SbyOptions) string {
 	p("[script]")
 	for _, t := range tasks {
 		if t.Define != "" {
-			p("%s: verilog_defines -D%s", t.Name, t.Define)
+			p("%s: verilog_defines -D%s", t.Name, strings.Join(append([]string{t.Define}, t.Also...), " -D"))
 		}
 	}
 	sorted := append([]string(nil), files...)
@@ -405,6 +460,7 @@ func Sby(top string, tasks []Task, files []string, o SbyOptions) string {
 	for _, f := range sorted {
 		p("read -formal %s", f)
 	}
+	p("logger -werror \"%s\"", WidthCheck)
 	p("prep -top %s", top)
 	p("")
 	p("[files]")

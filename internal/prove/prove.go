@@ -61,7 +61,7 @@ func locLine(m []string) int {
 		n, _ := strconv.Atoi(m[3])
 		return n
 	}
-	n := locLine(m)
+	n, _ := strconv.Atoi(m[2])
 	return n
 }
 
