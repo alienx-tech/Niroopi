@@ -1,0 +1,3 @@
+bin/
+svc_build/
+*.vcd

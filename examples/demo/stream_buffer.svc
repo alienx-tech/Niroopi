@@ -1,0 +1,47 @@
+// A valid/ready stream buffer built on the FIFO. Its proof sees the FIFO only
+// through the FIFO's contract (assume-guarantee), never its RTL.
+
+module stream_buffer (
+  input  logic       clk,
+  input  logic       rst,
+  input  logic       in_valid,
+  input  logic [7:0] in_data,
+  output logic       in_ready,
+  output logic       out_valid,
+  output logic [7:0] out_data,
+  input  logic       out_ready
+);
+  logic full, empty;
+
+  fifo u_fifo (
+    .clk(clk), .rst(rst),
+    .wr_en(in_valid && !full), .wr_data(in_data),
+    .rd_en(out_ready && !empty), .rd_data(out_data),
+    .full(full), .empty(empty)
+  );
+
+  assign in_ready  = !full;
+  assign out_valid = !empty;
+endmodule
+
+contract stream_buffer {
+  clock clk;
+  reset rst;
+
+  // Items accepted minus items delivered, from the handshakes alone.
+  ghost [4:0] stored {
+    reset 0;
+    next  stored + (in_valid && in_ready) - (out_valid && out_ready);
+  }
+
+  // The receiver takes an item within 4 cycles of it being offered.
+  requires receiver_keeps_up { out_valid ~> out_ready within 4 }
+
+  ensures never_holds_more_than_16 { stored <= 16 }
+  ensures ready_unless_full        { in_ready  == (stored != 16) }
+  ensures valid_when_holding       { out_valid == (stored != 0) }
+  ensures data_held_while_stalled  { out_valid && !out_ready => out_valid && out_data == old(out_data) }
+  ensures space_comes_back         { !in_ready ~> in_ready within 5 }
+
+  cover becomes_full               { !in_ready }
+}

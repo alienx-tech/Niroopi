@@ -1,0 +1,87 @@
+// Built-in AXI interface contracts for svcontract.
+//
+// Written from the public AXI rules: a transfer happens in a cycle where
+// VALID and READY are both 1; once VALID is 1 it stays 1, and the payload
+// stays the same, until that transfer; VALID is 0 in the first cycle after
+// reset. A module attaches one with
+//
+//   use axi4_lite as subordinate on s_axil_;
+//
+// and every rule the module's side promises becomes an `ensures`, every rule
+// the other side promises a `requires`. Signals are matched by prefix plus
+// the names below; optional signals the module does not have are skipped.
+
+protocol axi4_stream {
+  // AXI4-Stream: one channel, manager to subordinate.
+  signal tvalid from manager;
+  signal tready from subordinate;
+  signal tdata  from manager;
+  optional signal tlast from manager;
+  optional signal tkeep from manager;
+  optional signal tstrb from manager;
+  optional signal tuser from manager;
+  optional signal tid   from manager;
+  optional signal tdest from manager;
+
+  rule valid_low_after_reset  by manager { reset => !tvalid }
+  rule valid_held_until_ready by manager { tvalid && !tready => tvalid }
+  rule data_held_until_ready  by manager { tvalid && !tready => tdata == old(tdata) }
+  rule last_held_until_ready  by manager { tvalid && !tready => tlast == old(tlast) }
+  rule keep_held_until_ready  by manager { tvalid && !tready => tkeep == old(tkeep) }
+  rule strb_held_until_ready  by manager { tvalid && !tready => tstrb == old(tstrb) }
+  rule user_held_until_ready  by manager { tvalid && !tready => tuser == old(tuser) }
+  rule id_held_until_ready    by manager { tvalid && !tready => tid == old(tid) }
+  rule dest_held_until_ready  by manager { tvalid && !tready => tdest == old(tdest) }
+
+  cover transfer { tvalid && tready }
+}
+
+protocol axi4_lite {
+  // AXI4-Lite: five channels; a response only for a request already accepted.
+  // Channels: write address (aw), write data (w), write response (b), read
+  // address (ar), read data (r).
+  signal awvalid from manager;
+  signal awready from subordinate;
+  signal awaddr  from manager;
+  optional signal awprot from manager;
+  signal wvalid  from manager;
+  signal wready  from subordinate;
+  signal wdata   from manager;
+  optional signal wstrb from manager;
+  signal bvalid  from subordinate;
+  signal bready  from manager;
+  signal [1:0] bresp from subordinate;
+  signal arvalid from manager;
+  signal arready from subordinate;
+  signal araddr  from manager;
+  optional signal arprot from manager;
+  signal rvalid  from subordinate;
+  signal rready  from manager;
+  signal rdata   from subordinate;
+  signal [1:0] rresp from subordinate;
+
+  // Requests accepted and not yet answered (proof only; up to 255).
+  ghost [7:0] aw_open { reset 0; next aw_open + (awvalid && awready) - (bvalid && bready); }
+  ghost [7:0] w_open  { reset 0; next w_open  + (wvalid && wready)   - (bvalid && bready); }
+  ghost [7:0] ar_open { reset 0; next ar_open + (arvalid && arready) - (rvalid && rready); }
+
+  rule awvalid_low_after_reset by manager { reset => !awvalid }
+  rule wvalid_low_after_reset  by manager { reset => !wvalid }
+  rule arvalid_low_after_reset by manager { reset => !arvalid }
+  rule aw_held_until_ready     by manager { awvalid && !awready => awvalid && awaddr == old(awaddr) }
+  rule awprot_held             by manager { awvalid && !awready => awprot == old(awprot) }
+  rule w_held_until_ready      by manager { wvalid && !wready => wvalid && wdata == old(wdata) }
+  rule wstrb_held              by manager { wvalid && !wready => wstrb == old(wstrb) }
+  rule ar_held_until_ready     by manager { arvalid && !arready => arvalid && araddr == old(araddr) }
+  rule arprot_held             by manager { arvalid && !arready => arprot == old(arprot) }
+
+  rule bvalid_low_after_reset  by subordinate { reset => !bvalid }
+  rule rvalid_low_after_reset  by subordinate { reset => !rvalid }
+  rule b_held_until_ready      by subordinate { bvalid && !bready => bvalid && bresp == old(bresp) }
+  rule r_held_until_ready      by subordinate { rvalid && !rready => rvalid && rdata == old(rdata) && rresp == old(rresp) }
+  rule b_only_after_write      by subordinate { bvalid -> aw_open != 0 && w_open != 0 }
+  rule r_only_after_read       by subordinate { rvalid -> ar_open != 0 }
+
+  cover write_done { bvalid && bready }
+  cover read_done  { rvalid && rready }
+}

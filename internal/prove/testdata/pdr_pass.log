@@ -1,0 +1,58 @@
+SBY  5:43:20 [fifo_pdr_g0] Removing directory '/tmp/out_demo/fifo/fifo_pdr_g0'.
+SBY  5:43:20 [fifo_pdr_g0] Copy '/tmp/out_demo/fifo/fifo.sv' to '/tmp/out_demo/fifo/fifo_pdr_g0/src/fifo.sv'.
+SBY  5:43:20 [fifo_pdr_g0] Copy '/tmp/out_demo/fifo/fifo_svc_check.sv' to '/tmp/out_demo/fifo/fifo_pdr_g0/src/fifo_svc_check.sv'.
+SBY  5:43:20 [fifo_pdr_g0] Copy '/tmp/out_demo/fifo/fifo_svc_top.sv' to '/tmp/out_demo/fifo/fifo_pdr_g0/src/fifo_svc_top.sv'.
+SBY  5:43:20 [fifo_pdr_g0] Copy '/tmp/out_demo/fifo/mul8.sv' to '/tmp/out_demo/fifo/fifo_pdr_g0/src/mul8.sv'.
+SBY  5:43:20 [fifo_pdr_g0] Copy '/tmp/out_demo/fifo/mul8_ref.sv' to '/tmp/out_demo/fifo/fifo_pdr_g0/src/mul8_ref.sv'.
+SBY  5:43:20 [fifo_pdr_g0] Copy '/tmp/out_demo/fifo/stream_buffer.sv' to '/tmp/out_demo/fifo/fifo_pdr_g0/src/stream_buffer.sv'.
+SBY  5:43:20 [fifo_pdr_g0] engine_0: abc pdr
+SBY  5:43:20 [fifo_pdr_g0] base: starting process "cd fifo_pdr_g0/src; yowasp-yosys -ql ../model/design.log ../model/design.ys"
+SBY  5:43:20 [fifo_pdr_g0] base: finished (returncode=0)
+SBY  5:43:20 [fifo_pdr_g0] prep: starting process "cd fifo_pdr_g0/model; yowasp-yosys -ql design_prep.log design_prep.ys"
+SBY  5:43:20 [fifo_pdr_g0] prep: finished (returncode=0)
+SBY  5:43:21 [fifo_pdr_g0] aig: starting process "cd fifo_pdr_g0/model; yowasp-yosys -ql design_aiger.log design_aiger.ys"
+SBY  5:43:21 [fifo_pdr_g0] aig: finished (returncode=0)
+SBY  5:43:21 [fifo_pdr_g0] engine_0: starting process "cd fifo_pdr_g0; /usr/bin/yosys-abc -c 'read_aiger model/design_aiger.aig; fold; strash; pdr -v -I engine_0/invariants.pla; write_cex -a engine_0/trace.aiw'"
+SBY  5:43:21 [fifo_pdr_g0] engine_0: ABC command line: "read_aiger model/design_aiger.aig; fold; strash; pdr -v -I engine_0/invariants.pla; write_cex -a engine_0/trace.aiw".
+SBY  5:43:21 [fifo_pdr_g0] engine_0: Warning: The last 4 outputs are interpreted as constraints.
+SBY  5:43:21 [fifo_pdr_g0] engine_0: VarMax = 300. FrameMax = 10000. QueMax = 0. TimeMax = 0. MonoCNF = no. SkipGen = no. SolveAll = no.
+SBY  5:43:21 [fifo_pdr_g0] engine_0: Frame Clauses                                                     Max Queue Flops Cex      Time
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 1 : 0 1                                                                 1     1      0.00 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 2 : 0 8 11                                                              4    14      0.00 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 3 : 0 3 4 9                                                             3    15      0.01 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 4 : 0 3 3 4 5                                                           0    15      0.01 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 5 : 0 3 3 7 6 9                                                         5    15      0.01 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 6 : 0 3 2 3 4 4 5                                                       0    15      0.01 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 7 : 0 3 2 3 4 10 17 20                                                 10    15      0.02 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 8 : 0 3 2 3 4 5 5 6 12                                                  0    15      0.02 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 9 : 0 3 2 3 4 5 5 7 15 12                                               5    15      0.03 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 10 : 0 3 2 3 5 8 10 9 14 22 14                                          10    15      0.04 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 11 : 0 3 2 3 4 5 6 5 6 5 9 7                                             0    15      0.04 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 12 : 0 3 2 3 6 6 8 10 10 12 15 17 19                                    16    15      0.06 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 13 : 0 3 2 3 1 2 4 4 4 2 3 9 15 17                                       3    15      0.07 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 14 : 0 3 2 4 3 3 6 7 6 3 4 11 11 14 15                                  17    15      0.08 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 15 : 0 3 2 1 2 2 1 2 1 2 1 2 1 2 4 15                                    2    15      0.08 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 16 : 0 3 2 1 2 2 1 2 1 2 1 2 1 2 4 6 17                                  5    15      0.08 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: 17 : 0 3 2 1 2 2 1 2 1 2 1 2 1 2 0 0 0 20                                0    15      0.09 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: Invariant F[14] : 20 clauses with 15 flops (out of 15) (cex = 0, ave = 9.82)
+SBY  5:43:21 [fifo_pdr_g0] engine_0: Verification of invariant with 20 clauses was successful.  Time =     0.00 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: Block =   14  Oblig =   403  Clause =   241  Call =  2671 (sat=60.1%)  Cex =   0  Start =   2
+SBY  5:43:21 [fifo_pdr_g0] engine_0: SAT solving =     0.06 sec ( 62.57 %)
+SBY  5:43:21 [fifo_pdr_g0] engine_0: unsat     =     0.01 sec ( 13.09 %)
+SBY  5:43:21 [fifo_pdr_g0] engine_0: sat       =     0.05 sec ( 49.48 %)
+SBY  5:43:21 [fifo_pdr_g0] engine_0: Generalize  =     0.04 sec ( 42.61 %)
+SBY  5:43:21 [fifo_pdr_g0] engine_0: Push clause =     0.02 sec ( 20.76 %)
+SBY  5:43:21 [fifo_pdr_g0] engine_0: Ternary sim =     0.00 sec (  1.86 %)
+SBY  5:43:21 [fifo_pdr_g0] engine_0: Containment =     0.00 sec (  0.14 %)
+SBY  5:43:21 [fifo_pdr_g0] engine_0: CNF compute =     0.00 sec (  3.12 %)
+SBY  5:43:21 [fifo_pdr_g0] engine_0: Refinement  =     0.00 sec (  0.00 %)
+SBY  5:43:21 [fifo_pdr_g0] engine_0: TOTAL       =     0.09 sec (100.00 %)
+SBY  5:43:21 [fifo_pdr_g0] engine_0: Property proved.  Time =     0.10 sec
+SBY  5:43:21 [fifo_pdr_g0] engine_0: Counter-example is not available.
+SBY  5:43:21 [fifo_pdr_g0] engine_0: finished (returncode=0)
+SBY  5:43:21 [fifo_pdr_g0] engine_0: Status returned by engine: PASS
+SBY  5:43:21 [fifo_pdr_g0] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:00 (0)
+SBY  5:43:21 [fifo_pdr_g0] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:03 (3)
+SBY  5:43:21 [fifo_pdr_g0] summary: engine_0 (abc pdr) returned PASS
+SBY  5:43:21 [fifo_pdr_g0] summary: engine_0 did not produce any traces
+SBY  5:43:21 [fifo_pdr_g0] DONE (PASS, rc=0)

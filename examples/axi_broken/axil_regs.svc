@@ -1,0 +1,95 @@
+// The axil_regs example with one bug: the write response goes out before the
+// write data has arrived. The library's b_only_after_write rule catches it.
+// Four 32-bit registers behind an AXI4-Lite subordinate port.
+// Byte addresses 0x0, 0x4, 0x8 and 0xC; other addresses read and write
+// register (addr[3:2]). One write and one read in flight at a time.
+module axil_regs (
+  input  logic        clk,
+  input  logic        rst,
+  // AXI4-Lite subordinate
+  input  logic        s_axil_awvalid,
+  output logic        s_axil_awready,
+  input  logic [3:0]  s_axil_awaddr,
+  input  logic        s_axil_wvalid,
+  output logic        s_axil_wready,
+  input  logic [31:0] s_axil_wdata,
+  input  logic [3:0]  s_axil_wstrb,
+  output logic        s_axil_bvalid,
+  input  logic        s_axil_bready,
+  output logic [1:0]  s_axil_bresp,
+  input  logic        s_axil_arvalid,
+  output logic        s_axil_arready,
+  input  logic [3:0]  s_axil_araddr,
+  output logic        s_axil_rvalid,
+  input  logic        s_axil_rready,
+  output logic [31:0] s_axil_rdata,
+  output logic [1:0]  s_axil_rresp
+);
+  logic [31:0] regs [0:3];
+  logic        have_aw, have_w;
+  logic [1:0]  wr_idx;
+  logic [31:0] wr_data;
+  logic [3:0]  wr_strb;
+
+  // Take the address and the data in any order, then answer.
+  assign s_axil_awready = !have_aw && !s_axil_bvalid;
+  assign s_axil_wready  = !have_w  && !s_axil_bvalid;
+  assign s_axil_bresp   = 2'b00;  // OKAY
+
+  always_ff @(posedge clk) begin
+    if (rst) begin
+      have_aw <= 1'b0;
+      have_w <= 1'b0;
+      s_axil_bvalid <= 1'b0;
+      for (int i = 0; i < 4; i++) regs[i] <= 32'd0;
+    end else begin
+      if (s_axil_awvalid && s_axil_awready) begin
+        have_aw <= 1'b1;
+        wr_idx <= s_axil_awaddr[3:2];
+      end
+      if (s_axil_wvalid && s_axil_wready) begin
+        have_w <= 1'b1;
+        wr_data <= s_axil_wdata;
+        wr_strb <= s_axil_wstrb;
+      end
+      // BUG: answers as soon as the address has arrived, before the data.
+      if (have_aw && !s_axil_bvalid) begin
+        for (int b = 0; b < 4; b++)
+          if (wr_strb[b]) regs[wr_idx][8*b +: 8] <= wr_data[8*b +: 8];
+        s_axil_bvalid <= 1'b1;
+        have_aw <= 1'b0;
+        have_w <= 1'b0;
+      end
+      if (s_axil_bvalid && s_axil_bready) s_axil_bvalid <= 1'b0;
+    end
+  end
+
+  // Reads: accept an address when no read data is waiting, answer next cycle.
+  assign s_axil_arready = !s_axil_rvalid;
+  assign s_axil_rresp   = 2'b00;  // OKAY
+
+  always_ff @(posedge clk) begin
+    if (rst) begin
+      s_axil_rvalid <= 1'b0;
+      s_axil_rdata <= 32'd0;
+    end else if (s_axil_arvalid && s_axil_arready) begin
+      s_axil_rvalid <= 1'b1;
+      s_axil_rdata <= regs[s_axil_araddr[3:2]];
+    end else if (s_axil_rvalid && s_axil_rready) begin
+      s_axil_rvalid <= 1'b0;
+    end
+  end
+endmodule
+
+contract axil_regs {
+  clock clk;
+  reset rst;
+
+  // All the AXI4-Lite handshake and ordering rules, from the library.
+  use axi4_lite as subordinate on s_axil_;
+
+  // What this IP adds on top of the protocol.
+  ensures always_okay          { s_axil_bresp == 2'b00 && s_axil_rresp == 2'b00 }
+  ensures one_write_at_a_time  { s_axil_aw_open <= 1 && s_axil_w_open <= 1 }
+  ensures one_read_at_a_time   { s_axil_ar_open <= 1 }
+}

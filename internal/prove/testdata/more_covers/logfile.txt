@@ -1,0 +1,78 @@
+SBY  7:30:47 [axil_to_apb_covers] Removing directory '/tmp/out_axi/axil_to_apb/axil_to_apb_covers'.
+SBY  7:30:47 [axil_to_apb_covers] Copy '/tmp/out_axi/axil_to_apb/apb_timer.sv' to '/tmp/out_axi/axil_to_apb/axil_to_apb_covers/src/apb_timer.sv'.
+SBY  7:30:47 [axil_to_apb_covers] Copy '/tmp/out_axi/axil_to_apb/axi_ram.sv' to '/tmp/out_axi/axil_to_apb/axil_to_apb_covers/src/axi_ram.sv'.
+SBY  7:30:47 [axil_to_apb_covers] Copy '/tmp/out_axi/axil_to_apb/axil_regs.sv' to '/tmp/out_axi/axil_to_apb/axil_to_apb_covers/src/axil_regs.sv'.
+SBY  7:30:47 [axil_to_apb_covers] Copy '/tmp/out_axi/axil_to_apb/axil_to_apb.sv' to '/tmp/out_axi/axil_to_apb/axil_to_apb_covers/src/axil_to_apb.sv'.
+SBY  7:30:47 [axil_to_apb_covers] Copy '/tmp/out_axi/axil_to_apb/axil_to_apb_svc_check.sv' to '/tmp/out_axi/axil_to_apb/axil_to_apb_covers/src/axil_to_apb_svc_check.sv'.
+SBY  7:30:47 [axil_to_apb_covers] Copy '/tmp/out_axi/axil_to_apb/axil_to_apb_svc_top.sv' to '/tmp/out_axi/axil_to_apb/axil_to_apb_covers/src/axil_to_apb_svc_top.sv'.
+SBY  7:30:47 [axil_to_apb_covers] Copy '/tmp/out_axi/axil_to_apb/axis_fifo.sv' to '/tmp/out_axi/axil_to_apb/axil_to_apb_covers/src/axis_fifo.sv'.
+SBY  7:30:47 [axil_to_apb_covers] engine_0: smtbmc z3
+SBY  7:30:47 [axil_to_apb_covers] base: starting process "cd axil_to_apb_covers/src; yowasp-yosys -ql ../model/design.log ../model/design.ys"
+SBY  7:30:48 [axil_to_apb_covers] base: finished (returncode=0)
+SBY  7:30:48 [axil_to_apb_covers] prep: starting process "cd axil_to_apb_covers/model; yowasp-yosys -ql design_prep.log design_prep.ys"
+SBY  7:30:49 [axil_to_apb_covers] prep: finished (returncode=0)
+SBY  7:30:49 [axil_to_apb_covers] smt2: starting process "cd axil_to_apb_covers/model; yowasp-yosys -ql design_smt2.log design_smt2.ys"
+SBY  7:30:49 [axil_to_apb_covers] smt2: finished (returncode=0)
+SBY  7:30:50 [axil_to_apb_covers] engine_0: starting process "cd axil_to_apb_covers; yowasp-yosys-smtbmc -s z3 --presat -c --noprogress -t 20  --append 0 --dump-vcd engine_0/trace%.vcd --dump-yw engine_0/trace%.yw --dump-vlogtb engine_0/trace%_tb.v --dump-smtc engine_0/trace%.smtc model/design_smt2.smt2"
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Solver: z3
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Checking cover reachability in step 0..
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Checking cover reachability in step 1..
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Reached cover statement at axil_to_apb_svc_check.sv:142.89-145.29 ($cover$axil_to_apb_svc_check.sv:142$166) in step 1.
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace0.vcd
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace0_tb.v
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace0.smtc
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace0.yw
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Checking cover reachability in step 1..
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Checking cover reachability in step 2..
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Checking cover reachability in step 3..
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Checking cover reachability in step 5..
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Reached cover statement at axil_to_apb_svc_check.sv:134.36-134.103 ($cover$axil_to_apb_svc_check.sv:134$163) in step 5.
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace1.vcd
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace1_tb.v
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace1.smtc
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace1.yw
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Checking cover reachability in step 5..
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Reached cover statement at axil_to_apb_svc_check.sv:138.36-138.104 ($cover$axil_to_apb_svc_check.sv:138$164) in step 5.
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace2.vcd
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace2_tb.v
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace2.smtc
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace2.yw
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Checking cover reachability in step 5..
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Reached cover statement at axil_to_apb_svc_check.sv:142.36-142.88 ($cover$axil_to_apb_svc_check.sv:142$165) in step 5.
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace3.vcd
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace3_tb.v
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace3.smtc
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace3.yw
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Checking cover reachability in step 5..
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Checking cover reachability in step 6..
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Reached cover statement at axil_to_apb_svc_check.sv:94.36-94.74 ($cover$axil_to_apb_svc_check.sv:94$161) in step 6.
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace4.vcd
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace4_tb.v
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace4.smtc
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace4.yw
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Checking cover reachability in step 6..
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Reached cover statement at axil_to_apb_svc_check.sv:98.36-98.74 ($cover$axil_to_apb_svc_check.sv:98$162) in step 6.
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace5.vcd
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace5_tb.v
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace5.smtc
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace5.yw
+SBY  7:30:50 [axil_to_apb_covers] engine_0: ##   0:00:00  Status: passed
+SBY  7:30:50 [axil_to_apb_covers] engine_0: finished (returncode=0)
+SBY  7:30:50 [axil_to_apb_covers] engine_0: Status returned by engine: pass
+SBY  7:30:50 [axil_to_apb_covers] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:02 (2)
+SBY  7:30:50 [axil_to_apb_covers] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:09 (9)
+SBY  7:30:50 [axil_to_apb_covers] summary: engine_0 (smtbmc z3) returned pass
+SBY  7:30:50 [axil_to_apb_covers] summary: cover trace: axil_to_apb_covers/engine_0/trace0.vcd
+SBY  7:30:50 [axil_to_apb_covers] summary:   reached cover statement axil_to_apb_svc_top.svc_chk.$cover$axil_to_apb_svc_check.sv:142$166 at axil_to_apb_svc_check.sv:142.89-145.29 in step 1
+SBY  7:30:50 [axil_to_apb_covers] summary: cover trace: axil_to_apb_covers/engine_0/trace1.vcd
+SBY  7:30:50 [axil_to_apb_covers] summary:   reached cover statement axil_to_apb_svc_top.svc_chk.$cover$axil_to_apb_svc_check.sv:134$163 at axil_to_apb_svc_check.sv:134.36-134.103 in step 5
+SBY  7:30:50 [axil_to_apb_covers] summary: cover trace: axil_to_apb_covers/engine_0/trace2.vcd
+SBY  7:30:50 [axil_to_apb_covers] summary:   reached cover statement axil_to_apb_svc_top.svc_chk.$cover$axil_to_apb_svc_check.sv:138$164 at axil_to_apb_svc_check.sv:138.36-138.104 in step 5
+SBY  7:30:50 [axil_to_apb_covers] summary: cover trace: axil_to_apb_covers/engine_0/trace3.vcd
+SBY  7:30:50 [axil_to_apb_covers] summary:   reached cover statement axil_to_apb_svc_top.svc_chk.$cover$axil_to_apb_svc_check.sv:142$165 at axil_to_apb_svc_check.sv:142.36-142.88 in step 5
+SBY  7:30:50 [axil_to_apb_covers] summary: cover trace: axil_to_apb_covers/engine_0/trace4.vcd
+SBY  7:30:50 [axil_to_apb_covers] summary:   reached cover statement axil_to_apb_svc_top.svc_chk.$cover$axil_to_apb_svc_check.sv:94$161 at axil_to_apb_svc_check.sv:94.36-94.74 in step 6
+SBY  7:30:50 [axil_to_apb_covers] summary: and 1 further trace
+SBY  7:30:50 [axil_to_apb_covers] summary: see axil_to_apb_covers/PASS for a complete summary
+SBY  7:30:50 [axil_to_apb_covers] DONE (PASS, rc=0)

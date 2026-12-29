@@ -1,0 +1,59 @@
+// A 4-entry AXI4-Stream FIFO: AXI4-Stream subordinate in, manager out.
+module axis_fifo (
+  input  logic       clk,
+  input  logic       rst,
+  // AXI4-Stream in
+  input  logic       s_axis_tvalid,
+  output logic       s_axis_tready,
+  input  logic [7:0] s_axis_tdata,
+  input  logic       s_axis_tlast,
+  // AXI4-Stream out
+  output logic       m_axis_tvalid,
+  input  logic       m_axis_tready,
+  output logic [7:0] m_axis_tdata,
+  output logic       m_axis_tlast
+);
+  logic [8:0] mem [0:3];
+  logic [1:0] wr_ptr, rd_ptr;
+  logic [2:0] count;
+
+  wire push = s_axis_tvalid && s_axis_tready;
+  wire pop  = m_axis_tvalid && m_axis_tready;
+
+  assign s_axis_tready = (count != 3'd4);
+  assign m_axis_tvalid = (count != 3'd0);
+  assign {m_axis_tlast, m_axis_tdata} = mem[rd_ptr];
+
+  always_ff @(posedge clk) begin
+    if (rst) begin
+      wr_ptr <= 2'd0;
+      rd_ptr <= 2'd0;
+      count <= 3'd0;
+    end else begin
+      if (push) begin
+        mem[wr_ptr] <= {s_axis_tlast, s_axis_tdata};
+        wr_ptr <= wr_ptr + 2'd1;
+      end
+      if (pop) rd_ptr <= rd_ptr + 2'd1;
+      count <= count + push - pop;
+    end
+  end
+endmodule
+
+contract axis_fifo {
+  clock clk;
+  reset rst;
+
+  use axi4_stream as subordinate on s_axis_;
+  use axi4_stream as manager     on m_axis_;
+
+  // Items taken in minus items sent out, from the handshakes alone.
+  ghost [2:0] held { reset 0; next held + (s_axis_tvalid && s_axis_tready) - (m_axis_tvalid && m_axis_tready); }
+
+  ensures holds_at_most_four   { held <= 4 }
+  ensures ready_unless_full    { s_axis_tready == (held != 4) }
+  ensures valid_when_holding   { m_axis_tvalid == (held != 0) }
+  ensures passes_straight_through { held == 0 && s_axis_tvalid => m_axis_tvalid && m_axis_tdata == old(s_axis_tdata) && m_axis_tlast == old(s_axis_tlast) }
+
+  cover fills_up { !s_axis_tready }
+}

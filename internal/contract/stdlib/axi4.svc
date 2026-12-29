@@ -1,0 +1,111 @@
+// Full AXI4 (bursts) for svcontract. Same handshake rules as AXI4-Lite, plus
+// burst rules: WLAST and RLAST on the last beat, legal burst types, legal
+// WRAP lengths. The beat-count rules are checked while one burst of that kind
+// is in flight; with more than one in flight only the handshake and ordering
+// rules are checked. ID ordering and the 4 KB boundary rule are not checked.
+
+protocol axi4 {
+  // AXI4 with bursts: AWLEN/ARLEN beats, WLAST and RLAST, optional IDs.
+  signal awvalid from manager;
+  signal awready from subordinate;
+  signal awaddr  from manager;
+  signal [7:0] awlen  from manager;
+  signal [2:0] awsize from manager;
+  signal [1:0] awburst from manager;
+  optional signal awid from manager;
+  optional signal awlock from manager;
+  optional signal awcache from manager;
+  optional signal awprot from manager;
+  optional signal awqos from manager;
+  optional signal awregion from manager;
+  optional signal awuser from manager;
+  signal wvalid  from manager;
+  signal wready  from subordinate;
+  signal wdata   from manager;
+  signal wlast   from manager;
+  optional signal wstrb from manager;
+  optional signal wuser from manager;
+  signal bvalid  from subordinate;
+  signal bready  from manager;
+  signal [1:0] bresp from subordinate;
+  optional signal bid   from subordinate;
+  optional signal buser from subordinate;
+  signal arvalid from manager;
+  signal arready from subordinate;
+  signal araddr  from manager;
+  signal [7:0] arlen  from manager;
+  signal [2:0] arsize from manager;
+  signal [1:0] arburst from manager;
+  optional signal arid from manager;
+  optional signal arlock from manager;
+  optional signal arcache from manager;
+  optional signal arprot from manager;
+  optional signal arqos from manager;
+  optional signal arregion from manager;
+  optional signal aruser from manager;
+  signal rvalid  from subordinate;
+  signal rready  from manager;
+  signal rdata   from subordinate;
+  signal [1:0] rresp from subordinate;
+  signal rlast   from subordinate;
+  optional signal rid   from subordinate;
+  optional signal ruser from subordinate;
+
+  // Proof-only counters (up to 255 in flight).
+  // aw_open: write addresses accepted, not yet answered on B.
+  // w_done:  write bursts whose last beat was accepted, not yet answered.
+  // aw_wait: write addresses accepted whose data burst is not finished yet.
+  // ar_open: read addresses accepted whose last read beat has not been sent.
+  ghost [7:0] aw_open { reset 0; next aw_open + (awvalid && awready) - (bvalid && bready); }
+  ghost [7:0] w_done  { reset 0; next w_done + (wvalid && wready && wlast) - (bvalid && bready); }
+  ghost [7:0] aw_wait { reset 0; next aw_wait + (awvalid && awready) - (wvalid && wready && wlast); }
+  ghost [7:0] ar_open { reset 0; next ar_open + (arvalid && arready) - (rvalid && rready && rlast); }
+  // Beats already sent in the current burst, and the length of the latest burst accepted.
+  ghost [8:0] w_beat  { reset 0; next (wvalid && wready) ? (wlast ? 9'd0 : w_beat + 9'd1) : w_beat; }
+  ghost [8:0] r_beat  { reset 0; next (rvalid && rready) ? (rlast ? 9'd0 : r_beat + 9'd1) : r_beat; }
+  ghost [7:0] aw_len  { reset 0; next (awvalid && awready) ? awlen : aw_len; }
+  ghost [7:0] ar_len  { reset 0; next (arvalid && arready) ? arlen : ar_len; }
+
+  rule awvalid_low_after_reset by manager { reset => !awvalid }
+  rule wvalid_low_after_reset  by manager { reset => !wvalid }
+  rule arvalid_low_after_reset by manager { reset => !arvalid }
+  rule aw_held_until_ready by manager { awvalid && !awready => awvalid && awaddr == old(awaddr) && awlen == old(awlen) && awsize == old(awsize) && awburst == old(awburst) }
+  rule awid_held_until_ready by manager { awvalid && !awready => awid == old(awid) }
+  rule awlock_held_until_ready by manager { awvalid && !awready => awlock == old(awlock) }
+  rule awcache_held_until_ready by manager { awvalid && !awready => awcache == old(awcache) }
+  rule awprot_held_until_ready by manager { awvalid && !awready => awprot == old(awprot) }
+  rule awqos_held_until_ready by manager { awvalid && !awready => awqos == old(awqos) }
+  rule awregion_held_until_ready by manager { awvalid && !awready => awregion == old(awregion) }
+  rule awuser_held_until_ready by manager { awvalid && !awready => awuser == old(awuser) }
+  rule w_held_until_ready by manager { wvalid && !wready => wvalid && wdata == old(wdata) && wlast == old(wlast) }
+  rule wstrb_held_until_ready by manager { wvalid && !wready => wstrb == old(wstrb) }
+  rule wuser_held_until_ready by manager { wvalid && !wready => wuser == old(wuser) }
+  rule ar_held_until_ready by manager { arvalid && !arready => arvalid && araddr == old(araddr) && arlen == old(arlen) && arsize == old(arsize) && arburst == old(arburst) }
+  rule arid_held_until_ready by manager { arvalid && !arready => arid == old(arid) }
+  rule arlock_held_until_ready by manager { arvalid && !arready => arlock == old(arlock) }
+  rule arcache_held_until_ready by manager { arvalid && !arready => arcache == old(arcache) }
+  rule arprot_held_until_ready by manager { arvalid && !arready => arprot == old(arprot) }
+  rule arqos_held_until_ready by manager { arvalid && !arready => arqos == old(arqos) }
+  rule arregion_held_until_ready by manager { arvalid && !arready => arregion == old(arregion) }
+  rule aruser_held_until_ready by manager { arvalid && !arready => aruser == old(aruser) }
+  rule aw_burst_type_legal by manager { awvalid -> awburst != 2'b11 }
+  rule ar_burst_type_legal by manager { arvalid -> arburst != 2'b11 }
+  rule aw_wrap_length_legal by manager { awvalid && awburst == 2'b10 -> awlen == 1 || awlen == 3 || awlen == 7 || awlen == 15 }
+  rule ar_wrap_length_legal by manager { arvalid && arburst == 2'b10 -> arlen == 1 || arlen == 3 || arlen == 7 || arlen == 15 }
+  rule wlast_on_last_beat by manager { wvalid && aw_wait == 1 -> wlast == (w_beat == aw_len) }
+
+  rule bvalid_low_after_reset by subordinate { reset => !bvalid }
+  rule rvalid_low_after_reset by subordinate { reset => !rvalid }
+  rule b_held_until_ready by subordinate { bvalid && !bready => bvalid && bresp == old(bresp) }
+  rule bid_held_until_ready by subordinate { bvalid && !bready => bid == old(bid) }
+  rule buser_held_until_ready by subordinate { bvalid && !bready => buser == old(buser) }
+  rule r_held_until_ready by subordinate { rvalid && !rready => rvalid && rdata == old(rdata) && rresp == old(rresp) && rlast == old(rlast) }
+  rule rid_held_until_ready by subordinate { rvalid && !rready => rid == old(rid) }
+  rule ruser_held_until_ready by subordinate { rvalid && !rready => ruser == old(ruser) }
+  rule b_only_after_write by subordinate { bvalid -> aw_open != 0 && w_done != 0 }
+  rule r_only_after_read by subordinate { rvalid -> ar_open != 0 }
+  rule rlast_on_last_beat by subordinate { rvalid && ar_open == 1 -> rlast == (r_beat == ar_len) }
+
+  cover write_burst_done { bvalid && bready && aw_len != 0 }
+  cover read_burst_done  { rvalid && rready && rlast && ar_len != 0 }
+}

@@ -1,0 +1,36 @@
+// AMBA APB (APB3/APB4) for svcontract. A transfer is a setup cycle (PSEL=1,
+// PENABLE=0) then one or more access cycles (PSEL=1, PENABLE=1) that end when
+// PREADY is 1. The manager (requester) keeps the address, direction and write
+// data the same for the whole transfer. APB has no hard rule for the
+// subordinate (completer) apart from answering, so an APB subordinate gets
+// only requires from this library and proves its behaviour with its own
+// clauses.
+
+protocol apb {
+  // APB: a setup cycle, then access cycles until PREADY; one transfer at a time.
+  signal psel    from manager;
+  signal penable from manager;
+  signal pwrite  from manager;
+  signal paddr   from manager;
+  signal pwdata  from manager;
+  optional signal pstrb from manager;
+  optional signal [2:0] pprot from manager;
+  signal pready  from subordinate;
+  signal prdata  from subordinate;
+  optional signal pslverr from subordinate;
+
+  rule psel_low_after_reset    by manager { reset => !psel }
+  rule penable_low_after_reset by manager { reset => !penable }
+  rule enable_only_when_selected by manager { penable -> psel }
+  rule access_follows_setup    by manager { psel && !penable => psel && penable }
+  rule access_held_until_ready by manager { psel && penable && !pready => psel && penable }
+  rule enable_drops_after_transfer by manager { psel && penable && pready => !penable }
+  rule request_held  by manager { psel && !(penable && pready) => paddr == old(paddr) && pwrite == old(pwrite) }
+  rule wdata_held    by manager { psel && pwrite && !(penable && pready) => pwdata == old(pwdata) }
+  rule pstrb_held    by manager { psel && !(penable && pready) => pstrb == old(pstrb) }
+  rule pprot_held    by manager { psel && !(penable && pready) => pprot == old(pprot) }
+
+  cover write_done { psel && penable && pready && pwrite }
+  cover read_done  { psel && penable && pready && !pwrite }
+  cover wait_state { psel && penable && !pready }
+}

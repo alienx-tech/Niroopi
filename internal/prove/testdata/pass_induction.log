@@ -1,0 +1,75 @@
+SBY  5:43:25 [mul8_covers] Removing directory '/tmp/out_demo/mul8/mul8_covers'.
+SBY  5:43:25 [mul8_g0] Removing directory '/tmp/out_demo/mul8/mul8_g0'.
+SBY  5:43:25 [mul8_g0] Copy '/tmp/out_demo/mul8/fifo.sv' to '/tmp/out_demo/mul8/mul8_g0/src/fifo.sv'.
+SBY  5:43:25 [mul8_g0] Copy '/tmp/out_demo/mul8/mul8.sv' to '/tmp/out_demo/mul8/mul8_g0/src/mul8.sv'.
+SBY  5:43:25 [mul8_g0] Copy '/tmp/out_demo/mul8/mul8_ref.sv' to '/tmp/out_demo/mul8/mul8_g0/src/mul8_ref.sv'.
+SBY  5:43:25 [mul8_g0] Copy '/tmp/out_demo/mul8/mul8_svc_check.sv' to '/tmp/out_demo/mul8/mul8_g0/src/mul8_svc_check.sv'.
+SBY  5:43:25 [mul8_g0] Copy '/tmp/out_demo/mul8/mul8_svc_top.sv' to '/tmp/out_demo/mul8/mul8_g0/src/mul8_svc_top.sv'.
+SBY  5:43:25 [mul8_g0] Copy '/tmp/out_demo/mul8/stream_buffer.sv' to '/tmp/out_demo/mul8/mul8_g0/src/stream_buffer.sv'.
+SBY  5:43:25 [mul8_g0] engine_0: smtbmc z3
+SBY  5:43:25 [mul8_g0] base: starting process "cd mul8_g0/src; yowasp-yosys -ql ../model/design.log ../model/design.ys"
+SBY  5:43:25 [mul8_g0] base: finished (returncode=0)
+SBY  5:43:25 [mul8_g0] prep: starting process "cd mul8_g0/model; yowasp-yosys -ql design_prep.log design_prep.ys"
+SBY  5:43:25 [mul8_g0] prep: finished (returncode=0)
+SBY  5:43:25 [mul8_g0] smt2: starting process "cd mul8_g0/model; yowasp-yosys -ql design_smt2.log design_smt2.ys"
+SBY  5:43:25 [mul8_g0] smt2: finished (returncode=0)
+SBY  5:43:26 [mul8_g0] engine_0.basecase: starting process "cd mul8_g0; yowasp-yosys-smtbmc -s z3 --presat --noprogress -t 20  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY  5:43:26 [mul8_g0] engine_0.induction: starting process "cd mul8_g0; yowasp-yosys-smtbmc -s z3 --presat -i --noprogress -t 20  --append 0 --dump-vcd engine_0/trace_induct.vcd --dump-yw engine_0/trace_induct.yw --dump-vlogtb engine_0/trace_induct_tb.v --dump-smtc engine_0/trace_induct.smtc model/design_smt2.smt2"
+SBY  5:43:26 [mul8_g0] engine_0.basecase: ##   0:00:00  Solver: z3
+SBY  5:43:26 [mul8_g0] engine_0.basecase: ##   0:00:00  Checking assumptions in step 0..
+SBY  5:43:26 [mul8_g0] engine_0.basecase: ##   0:00:00  Checking assertions in step 0..
+SBY  5:43:26 [mul8_g0] engine_0.basecase: ##   0:00:00  Checking assumptions in step 1..
+SBY  5:43:26 [mul8_g0] engine_0.basecase: ##   0:00:00  Checking assertions in step 1..
+SBY  5:43:26 [mul8_g0] engine_0.basecase: ##   0:00:00  Checking assumptions in step 2..
+SBY  5:43:26 [mul8_g0] engine_0.induction: ##   0:00:00  Solver: z3
+SBY  5:43:26 [mul8_g0] engine_0.induction: ##   0:00:00  Trying induction in step 20..
+SBY  5:43:26 [mul8_g0] engine_0.basecase: ##   0:00:00  Checking assertions in step 2..
+SBY  5:43:26 [mul8_g0] engine_0.induction: ##   0:00:00  Trying induction in step 19..
+SBY  5:43:41 [mul8_g0] engine_0.basecase: ##   0:00:15  Checking assumptions in step 3..
+SBY  5:43:41 [mul8_g0] engine_0.basecase: ##   0:00:15  Checking assertions in step 3..
+SBY  5:43:42 [mul8_g0] engine_0.induction: ##   0:00:16  Temporal induction successful.
+SBY  5:43:42 [mul8_g0] engine_0.induction: ##   0:00:16  Status: passed
+SBY  5:43:42 [mul8_g0] engine_0.induction: finished (returncode=0)
+SBY  5:43:42 [mul8_g0] engine_0.induction: Status returned by engine for induction: pass
+SBY  5:43:50 [mul8_g0] engine_0.basecase: ##   0:00:24  Checking assumptions in step 4..
+SBY  5:43:50 [mul8_g0] engine_0.basecase: ##   0:00:24  Checking assertions in step 4..
+SBY  5:44:02 [mul8_g0] engine_0.basecase: ##   0:00:35  Checking assumptions in step 5..
+SBY  5:44:02 [mul8_g0] engine_0.basecase: ##   0:00:35  Checking assertions in step 5..
+SBY  5:44:12 [mul8_g0] engine_0.basecase: ##   0:00:45  Checking assumptions in step 6..
+SBY  5:44:12 [mul8_g0] engine_0.basecase: ##   0:00:45  Checking assertions in step 6..
+SBY  5:44:23 [mul8_g0] engine_0.basecase: ##   0:00:57  Checking assumptions in step 7..
+SBY  5:44:23 [mul8_g0] engine_0.basecase: ##   0:00:57  Checking assertions in step 7..
+SBY  5:44:34 [mul8_g0] engine_0.basecase: ##   0:01:08  Checking assumptions in step 8..
+SBY  5:44:34 [mul8_g0] engine_0.basecase: ##   0:01:08  Checking assertions in step 8..
+SBY  5:44:48 [mul8_g0] engine_0.basecase: ##   0:01:22  Checking assumptions in step 9..
+SBY  5:44:48 [mul8_g0] engine_0.basecase: ##   0:01:22  Checking assertions in step 9..
+SBY  5:44:57 [mul8_g0] engine_0.basecase: ##   0:01:31  Checking assumptions in step 10..
+SBY  5:44:57 [mul8_g0] engine_0.basecase: ##   0:01:31  Checking assertions in step 10..
+SBY  5:45:09 [mul8_g0] engine_0.basecase: ##   0:01:43  Checking assumptions in step 11..
+SBY  5:45:09 [mul8_g0] engine_0.basecase: ##   0:01:43  Checking assertions in step 11..
+SBY  5:45:19 [mul8_g0] engine_0.basecase: ##   0:01:53  Checking assumptions in step 12..
+SBY  5:45:20 [mul8_g0] engine_0.basecase: ##   0:01:53  Checking assertions in step 12..
+SBY  5:45:31 [mul8_g0] engine_0.basecase: ##   0:02:04  Checking assumptions in step 13..
+SBY  5:45:31 [mul8_g0] engine_0.basecase: ##   0:02:04  Checking assertions in step 13..
+SBY  5:45:42 [mul8_g0] engine_0.basecase: ##   0:02:15  Checking assumptions in step 14..
+SBY  5:45:42 [mul8_g0] engine_0.basecase: ##   0:02:15  Checking assertions in step 14..
+SBY  5:45:54 [mul8_g0] engine_0.basecase: ##   0:02:27  Checking assumptions in step 15..
+SBY  5:45:54 [mul8_g0] engine_0.basecase: ##   0:02:27  Checking assertions in step 15..
+SBY  5:46:07 [mul8_g0] engine_0.basecase: ##   0:02:41  Checking assumptions in step 16..
+SBY  5:46:07 [mul8_g0] engine_0.basecase: ##   0:02:41  Checking assertions in step 16..
+SBY  5:46:21 [mul8_g0] engine_0.basecase: ##   0:02:54  Checking assumptions in step 17..
+SBY  5:46:21 [mul8_g0] engine_0.basecase: ##   0:02:54  Checking assertions in step 17..
+SBY  5:46:33 [mul8_g0] engine_0.basecase: ##   0:03:07  Checking assumptions in step 18..
+SBY  5:46:33 [mul8_g0] engine_0.basecase: ##   0:03:07  Checking assertions in step 18..
+SBY  5:46:44 [mul8_g0] engine_0.basecase: ##   0:03:18  Checking assumptions in step 19..
+SBY  5:46:44 [mul8_g0] engine_0.basecase: ##   0:03:18  Checking assertions in step 19..
+SBY  5:46:58 [mul8_g0] engine_0.basecase: ##   0:03:32  Status: passed
+SBY  5:46:58 [mul8_g0] engine_0.basecase: finished (returncode=0)
+SBY  5:46:58 [mul8_g0] engine_0.basecase: Status returned by engine for basecase: pass
+SBY  5:46:58 [mul8_g0] summary: Elapsed clock time [H:MM:SS (secs)]: 0:03:33 (213)
+SBY  5:46:58 [mul8_g0] summary: Elapsed process time [H:MM:SS (secs)]: 0:03:52 (232)
+SBY  5:46:58 [mul8_g0] summary: engine_0 (smtbmc z3) returned pass for basecase
+SBY  5:46:58 [mul8_g0] summary: engine_0 (smtbmc z3) returned pass for induction
+SBY  5:46:58 [mul8_g0] summary: engine_0 did not produce any traces
+SBY  5:46:58 [mul8_g0] summary: successful proof by k-induction.
+SBY  5:46:58 [mul8_g0] DONE (PASS, rc=0)

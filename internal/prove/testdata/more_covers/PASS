@@ -1,0 +1,15 @@
+Elapsed clock time [H:MM:SS (secs)]: 0:00:02 (2)
+Elapsed process time [H:MM:SS (secs)]: 0:00:09 (9)
+engine_0 (smtbmc z3) returned pass
+cover trace: engine_0/trace0.vcd
+  reached cover statement axil_to_apb_svc_top.svc_chk.$cover$axil_to_apb_svc_check.sv:142$166 at axil_to_apb_svc_check.sv:142.89-145.29 in step 1
+cover trace: engine_0/trace1.vcd
+  reached cover statement axil_to_apb_svc_top.svc_chk.$cover$axil_to_apb_svc_check.sv:134$163 at axil_to_apb_svc_check.sv:134.36-134.103 in step 5
+cover trace: engine_0/trace2.vcd
+  reached cover statement axil_to_apb_svc_top.svc_chk.$cover$axil_to_apb_svc_check.sv:138$164 at axil_to_apb_svc_check.sv:138.36-138.104 in step 5
+cover trace: engine_0/trace3.vcd
+  reached cover statement axil_to_apb_svc_top.svc_chk.$cover$axil_to_apb_svc_check.sv:142$165 at axil_to_apb_svc_check.sv:142.36-142.88 in step 5
+cover trace: engine_0/trace4.vcd
+  reached cover statement axil_to_apb_svc_top.svc_chk.$cover$axil_to_apb_svc_check.sv:94$161 at axil_to_apb_svc_check.sv:94.36-94.74 in step 6
+cover trace: engine_0/trace5.vcd
+  reached cover statement axil_to_apb_svc_top.svc_chk.$cover$axil_to_apb_svc_check.sv:98$162 at axil_to_apb_svc_check.sv:98.36-98.74 in step 6

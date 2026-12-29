@@ -1,0 +1,70 @@
+// A small down-counting timer with an APB subordinate port.
+// Registers (byte address): 0x0 CTRL (bit 0 = run), 0x4 LOAD, 0x8 COUNT
+// (read only). Address 0xC answers with PSLVERR. Every access takes one wait
+// state. While running, COUNT counts down and reloads from LOAD at zero.
+module apb_timer (
+  input  logic        clk,
+  input  logic        rst,
+  input  logic        s_apb_psel,
+  input  logic        s_apb_penable,
+  input  logic        s_apb_pwrite,
+  input  logic [3:0]  s_apb_paddr,
+  input  logic [31:0] s_apb_pwdata,
+  output logic        s_apb_pready,
+  output logic [31:0] s_apb_prdata,
+  output logic        s_apb_pslverr,
+  output logic        tick
+);
+  logic        run;
+  logic [31:0] load, count;
+  logic        waited;
+
+  wire access = s_apb_psel && s_apb_penable;
+  wire done   = access && s_apb_pready;
+  wire [1:0] reg_sel = s_apb_paddr[3:2];
+
+  assign s_apb_pready  = access && waited;
+  assign s_apb_pslverr = done && (reg_sel == 2'd3);
+  assign tick = run && (count == 32'd0);
+
+  always_comb begin
+    case (reg_sel)
+      2'd0:    s_apb_prdata = {31'd0, run};
+      2'd1:    s_apb_prdata = load;
+      2'd2:    s_apb_prdata = count;
+      default: s_apb_prdata = 32'd0;
+    endcase
+  end
+
+  always_ff @(posedge clk) begin
+    if (rst) begin
+      run <= 1'b0;
+      load <= 32'd0;
+      count <= 32'd0;
+      waited <= 1'b0;
+    end else begin
+      waited <= access && !waited;
+      if (run) count <= (count == 32'd0) ? load : count - 32'd1;
+      if (done && s_apb_pwrite) begin
+        if (reg_sel == 2'd0) run <= s_apb_pwdata[0];
+        if (reg_sel == 2'd1) load <= s_apb_pwdata;
+      end
+    end
+  end
+endmodule
+
+contract apb_timer {
+  clock clk;
+  reset rst;
+
+  // The APB transfer rules the timer relies on, from the library.
+  use apb as subordinate on s_apb_;
+
+  // The last value written to LOAD.
+  ghost [31:0] last_load { reset 0; next (s_apb_psel && s_apb_penable && s_apb_pready && s_apb_pwrite && s_apb_paddr[3:2] == 2'd1) ? s_apb_pwdata : last_load; }
+
+  ensures one_wait_state     { s_apb_psel && s_apb_penable && !old(s_apb_penable) -> !s_apb_pready }
+  ensures answers_after_wait { s_apb_psel && s_apb_penable && old(s_apb_psel && s_apb_penable && !s_apb_pready) -> s_apb_pready }
+  ensures error_only_on_bad_address { s_apb_pslverr -> s_apb_psel && s_apb_penable && s_apb_pready && s_apb_paddr[3:2] == 2'd3 }
+  ensures load_reads_back    { s_apb_psel && s_apb_penable && s_apb_pready && !s_apb_pwrite && s_apb_paddr[3:2] == 2'd1 -> s_apb_prdata == last_load }
+}
