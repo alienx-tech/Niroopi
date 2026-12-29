@@ -255,6 +255,16 @@ go test -tags formal ./internal/project/        # real SymbiYosys on the example
 `examples/broken` is the demo FIFO with one bug (`full` one entry early); its
 `full_flag` goal fails with a waveform.
 
+## Contributions
+
+All contributions are welcome, including first-time contributions. Found a
+confusing error message, a missing example, or a contract that behaves
+unexpectedly? A short report, a documentation fix, or a small test case can
+help everyone who uses Niroopi.
+
+See the [contribution guide](CONTRIBUTING.md) to report an issue, try the
+examples locally, or open a pull request.
+
 ## Where the design comes from
 
 The contract model follows Anthropic's Rattle language
